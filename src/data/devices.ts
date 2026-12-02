@@ -14,6 +14,8 @@ export type DeviceCategory = Record<string, Device[]> & {
 	自定义?: Device[];
 };
 
+// 在线抠图转换网址：https://www.koukoutu.com/removebgtool/all
+// 转换为webp格式网址：https://convertio.co/zh/image-converter/
 export const devicesData: DeviceCategory = {
 	数码: [
 		{
@@ -68,6 +70,14 @@ export const devicesData: DeviceCategory = {
 	],
 	运动相机: [
 		{
+			name: "影石Insta360 Ace Pro 3",
+			image: "/images/device/Insta360 Ace Pro 3.webp",
+			specs: "冰川白 / 经典街拍套装",
+			description: "一机万象，拓界而生",
+			link: "https://store.insta360.com/cn/product/ace-pro-3",
+			price: "3798元",
+		},
+		{
 			name: "影石Insta360 Ace Pro 2",
 			image: "/images/device/Insta360 Ace Pro 2.webp",
 			specs: "极夜黑 / 街拍银灰",
@@ -78,10 +88,18 @@ export const devicesData: DeviceCategory = {
 		{
 			name: "影石Insta360 Luna Ultra",
 			image: "/images/device/Insta360 Luna Ultra.webp",
-			specs: "创作者套装",
+			specs: "月光白 / 创作者套装",
 			description: "昼夜清晰，远近随心",
 			link: "https://store.insta360.com/cn/product/luna-series",
 			price: "4849元",
+		},
+		{
+			name: "影石Insta360 Luna Pro",
+			image: "/images/device/Insta360 Luna Pro.webp",
+			specs: "月光白 / 创作者套装",
+			description: "昼夜清晰，远近随心",
+			link: "https://store.insta360.com/cn/product/luna-series",
+			price: "3899元",
 		},
 		{
 			name: "Osmo Pocket 4",
@@ -96,7 +114,7 @@ export const devicesData: DeviceCategory = {
 			image: "/images/device/Osmo Pocket 4P.webp",
 			specs: "Vlog 套装",
 			description: "灵眸成双，远见非凡",
-			link: "https://store.insta360.com/cn/product/luna-series",
+			link: "https://www.dji.com/cn/osmo-pocket-4p",
 			price: "4299元",
 		},
 	],

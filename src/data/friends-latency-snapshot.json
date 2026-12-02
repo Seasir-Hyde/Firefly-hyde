@@ -1,7 +1,7 @@
 {
 	"version": 1,
-	"generatedAt": "2026-11-27T00:21:44.032Z",
-	"probeLocation": "CNB 定时探测节点",
+	"generatedAt": "2026-11-27T13:33:57.386Z",
+	"probeLocation": "本地探测节点",
 	"results": {
 		"docs-firefly.cuteleaf.cn": {
 			"state": "fast",
@@ -688,13 +688,13 @@
 		},
 		"blog.ayeez.cn": {
 			"state": "fast",
-			"checkedAt": "2026-11-27T00:19:59.024Z",
-			"milliseconds": 37,
+			"checkedAt": "2026-11-27T13:33:56.048Z",
+			"milliseconds": 111,
 			"samples": 3,
 			"httpStatus": 200,
-			"probeLocation": "CNB 定时探测节点",
-			"mutual": false,
-			"mutualCheckedAt": "2026-11-27T00:21:29.061Z"
+			"probeLocation": "本地探测节点",
+			"mutual": true,
+			"mutualCheckedAt": "2026-11-27T13:33:57.385Z"
 		},
 		"blog.lqay.cn": {
 			"state": "fast",

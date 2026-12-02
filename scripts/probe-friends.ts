@@ -74,6 +74,7 @@ type LinkApiProbe = {
 /** 前端渲染站点的友链数据接口，按顺序尝试；POST 项为只读资源列表接口 */
 const LINK_API_FALLBACK_PROBES: LinkApiProbe[] = [
 	{ method: "GET", path: "/api/links" },
+	{ method: "GET", path: "/api/links/list" },
 	{ method: "GET", path: "/api/public/links?pageSize=100", pages: 3 },
 	{ method: "GET", path: "/api/v1/friends" },
 	{ method: "GET", path: "/api/v1/friend-links" },
