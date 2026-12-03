@@ -34,6 +34,15 @@ export const galleryConfig: GalleryConfig = {
 			password: "260704",
 			passwordHint: "示例密码	xx",
 		},
+		{
+			id: "Laojun Mountain",
+			name: "老君山",
+			description:
+				"远赴人间惊鸿宴，一睹人间盛世颜",
+			location: "老君山",
+			date: "2026-12-03",
+			tags: ["爬山", "老君山"],
+		},
 	],
 
 	// 瀑布流最小列宽(px)，浏览器根据容器宽度自动计算列数，默认 240
