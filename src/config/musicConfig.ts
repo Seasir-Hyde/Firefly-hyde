@@ -46,6 +46,9 @@ export const musicPlayerConfig: MusicPlayerConfig = {
 	// 设置为 false：侧边栏使用独立的本地/Meting 配置（默认）
 	syncWithGlobalPlayer: true,
 
+	// 是否启用底部悬浮歌词（桌面端为三行歌词，移动端为一行歌词，播放时显示允许手动关闭，重新播放后会再次展示）
+	showFloatingLyrics: true,
+
 	// Meting API 配置
 	meting: {
 		// Meting API 地址
