@@ -168,6 +168,7 @@ export default defineConfig({
 				"simple-icons": ["*"],
 				mdi: ["*"],
 				mingcute: ["*"],
+				tdesign: ["logo-cnb-filled"],
 			},
 		}),
 		expressiveCode({
