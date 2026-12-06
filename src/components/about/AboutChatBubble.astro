@@ -1,0 +1,33 @@
+---
+import type { ImageMetadata } from "astro";
+// 默认沿用 profileConfig.avatar 指向的站点头像；MDX 里不直接 import 资源，避免编辑器类型解析报错
+import defaultAvatar from "@/assets/images/avatar.avif";
+
+interface Props {
+	avatar?: ImageMetadata | string;
+}
+
+const { avatar } = Astro.props;
+const avatarSrc =
+	(typeof avatar === "string" ? avatar : avatar?.src) ?? defaultAvatar.src;
+---
+
+<div class="about-chat-bubble">
+	<span class="about-chat-bubble__avatar" aria-hidden="true">
+		{avatarSrc ? (
+			<img
+				class="about-chat-bubble__avatar-image"
+				src={avatarSrc}
+				alt=""
+				loading="lazy"
+				decoding="async"
+			/>
+		) : (
+			<span class="about-chat-bubble__avatar-fallback">团子</span>
+		)}
+	</span>
+	<div class="about-chat-bubble__content">
+		<span class="about-chat-bubble__name">Hyde</span>
+		<div class="about-chat-bubble__text"><slot /></div>
+	</div>
+</div>

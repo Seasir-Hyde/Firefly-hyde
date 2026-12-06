@@ -1,0 +1,45 @@
+---
+interface Milestone {
+	date: string;
+	title: string;
+	desc: string;
+	tag?: string;
+}
+
+const milestones: Milestone[] = [
+	{
+		date: "2026.04",
+		title: "博客诞生",
+		desc: "Fork Firefly 模板，开始属于 Hyde的小窝搭建。",
+		tag: "起点",
+	},
+	{
+		date: "2026.11.19",
+		title: "新增侧边栏最新评论组件",
+		desc: "新增侧边栏最新评论组件，方便用户查看最新评论。",
+	},
+	{
+		date: "2026.12",
+		title: "持续打磨中",
+		desc: "首页多层动效、交互细节与内容生态仍在不断迭代。",
+	},
+];
+---
+
+<section class="about-timeline" aria-label="站点更新时间线">
+	<ol class="about-timeline__list">
+		{milestones.map((milestone, index) => (
+			<li class="about-timeline__item" style={`--i: ${index};`}>
+				<span class="about-timeline__date">{milestone.date}</span>
+				<span class="about-timeline__rail" aria-hidden="true"><span class="about-timeline__dot"></span></span>
+				<div class="about-timeline__card">
+					<div class="about-timeline__card-head">
+						<span class="about-timeline__title">{milestone.title}</span>
+						{milestone.tag && <span class="about-timeline__tag">{milestone.tag}</span>}
+					</div>
+					<p class="about-timeline__desc">{milestone.desc}</p>
+				</div>
+			</li>
+		))}
+	</ol>
+</section>

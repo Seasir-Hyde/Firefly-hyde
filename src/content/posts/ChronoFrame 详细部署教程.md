@@ -96,4 +96,12 @@ docker run -d \
 - 证书申请教程可以参考[AllinSSL](https://teek.seasir.top/Tool/AllinSSL)
 
 - 将AllinSSL证书管理的`证书内容（PEM）`和`私钥内容（PEM）`上传到极目Linux桌面，配置 SSL 证书，重启站点
- 
+
+## 常见问题
+
+### Matching photo is not ready
+![](https://eoimg.seasir.top/api/img/SvR12ztt25OlOmsAV9OrPB/4c78f445-7c87-49a2-98aa-acda40efceec.png)
+
+- 不是 “MOV 后缀不支持” 报错，是 Live Photo 匹配逻辑的警告，队列 worker 在尝试把这个 MOV 和对应的照片匹配，但是找不到还没处理好 / 不存在的那张照片，所以反复打警告，不一定代表视频本身不能入库。实际mov视频已经上传到服务器对应的目录了
+
+解决方案：将HEIC格式的照片[转换工具](https://www.freeconvert.com/)为JPG或者PNG格式，再一起上传静态图片和视频，即可解决实况匹配问题

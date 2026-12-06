@@ -248,6 +248,20 @@
   --radius-2xl: 1rem       /* 16px */
   --radius-3xl: 1.5rem     /* 24px */
   --radius-full: 9999px
+  /* 关于页组件沿用上游变量命名，与 about-*.css 保持一一对应 */
+  --radius-medium: 0.5rem
+  --radius-small: 0.25rem
+
+/* ===== 关于页组件变量 ===== */
+:root
+  /* 关于页区块（技术栈折叠条、时间线卡片、社交卡片）的中性底色 */
+  --tag-graph-surface: #fafafa
+  /* 关于页标题标记色（气泡昵称、简介卡触发词） */
+  --article-title-marker: oklch(0.62 0.16 190)
+
+:root.dark
+  --tag-graph-surface: #17181c
+  --article-title-marker: oklch(0.78 0.15 190)
 
 /* ===== 透明度变量 ===== */
 :root
