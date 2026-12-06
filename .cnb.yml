@@ -43,7 +43,12 @@ main:
         target: /root/rsync/teek.seasir.top/dist/ # 目标服务器上的存放路径
         delete: true # 同步时删除目标路径中不存在的文件（确保目标与本地完全一致，避免冗余文件）
       docker:
-        image: docker.cnb.cool/znb/images/node:22
+        image: node:22.23.4-bookworm-slim
+        script:
+          - node -v
+          - corepack enable
+          - pnpm install --frozen-lockfile
+          - BUILD_ADMIN=1 pnpm build
         volumes:
           - /data/.cache:copy-on-write #声明式的构建缓存
       stages:
@@ -51,31 +56,6 @@ main:
           script: echo -n $(date "+%Y-%m-%d %H:%M")
           exports:
             info: CUSTOM_ENV_DATE_INFO
-        - name: 🔧 升级 Node 到 22.23.4
-          # CNB 镜像 docker.cnb.cool/znb/images/node:22 内固定为 22.19.0，
-          # 低于 Astro 7.4.13 要求的 >=22.23.4，会在 astro build 启动时直接退出。
-          # 这里用腾讯云 Node 镜像覆盖 /usr/local 下的 node（已是最新版则跳过）。
-          script: |
-            set -e
-            NODE_VERSION=22.23.4
-            if [ "$(node -v)" = "v$NODE_VERSION" ]; then
-              echo "Node 已是 v$NODE_VERSION，跳过升级"
-              exit 0
-            fi
-            case "$(uname -m)" in
-              x86_64|amd64) ARCH=x64 ;;
-              aarch64|arm64) ARCH=arm64 ;;
-              *) echo "未知架构：$(uname -m)"; exit 1 ;;
-            esac
-            PKG="node-v$NODE_VERSION-linux-$ARCH.tar.gz"
-            URL="https://mirrors.cloud.tencent.com/nodejs-release/v$NODE_VERSION/$PKG"
-            if command -v curl >/dev/null 2>&1; then
-              curl -fsSL "$URL" -o "/tmp/$PKG"
-            else
-              wget -q "$URL" -O "/tmp/$PKG"
-            fi
-            tar -xzf "/tmp/$PKG" -C /usr/local --strip-components=1
-            node -v
         - name: 🖨️ 打印环境
           # if: |
           #   [ "$CNB_COMMIT_MESSAGE_TITLE" = "BUILD" ]
