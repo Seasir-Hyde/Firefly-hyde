@@ -3,20 +3,41 @@ import { Icon } from "astro-icon/components";
 import { getEnabledFriends, siteConfig } from "@/config";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import { formatDateToYYYYMMDD } from "@/utils/date-utils";
-import { loadFriendsFeed } from "@/utils/friends-feed";
+import { normalizeFriendUrl } from "@/utils/friend-url";
+import {
+	fetchRemoteFriends,
+	loadFriendsFeed,
+	REMOTE_FRIENDS_API_URL,
+	remoteFriendToFriendLink,
+} from "@/utils/friends-feed";
 
-const friends = getEnabledFriends();
-const feed = await loadFriendsFeed(friends);
+// 本地配置友链
+const localFriends = getEnabledFriends();
+// 远程友链（/api/friends 下发）同样是友链，朋友圈也要聚合它们的 RSS，
+// 否则动态添加的友链（如通过后台申请加入的站点）永远不会出现在时间线里。
+const remoteFriends = await fetchRemoteFriends(REMOTE_FRIENDS_API_URL);
+const seenFriendUrls = new Set(
+	localFriends.map((friend) => normalizeFriendUrl(friend.siteurl)),
+);
+const friends = [
+	...localFriends,
+	...remoteFriends
+		.map((remote) => remoteFriendToFriendLink(remote))
+		.filter((friend) => {
+			const key = normalizeFriendUrl(friend.siteurl);
+			if (!key || seenFriendUrls.has(key)) return false;
+			seenFriendUrls.add(key);
+			return true;
+		}),
+];
+const feed = await loadFriendsFeed(friends, {
+	// 远程友链多为小站，收紧超时与重试次数，避免开发时页面长时间等待
+	timeoutMs: import.meta.env.DEV ? 5000 : undefined,
+	attempts: import.meta.env.DEV ? 2 : undefined,
+});
 const title = "朋友圈";
 const description = "把友链博客最近写下的文章，收进一条轻盈的时间线。";
 
-const normalizeFriendUrl = (url: string | undefined | null) =>
-	(url ?? "")
-		.trim()
-		.replace(/^https?:\/\//i, "")
-		.replace(/^www\./i, "")
-		.replace(/\/+$/, "")
-		.toLowerCase();
 const ownSiteUrl = normalizeFriendUrl(siteConfig.site_url);
 const friendsByUrl = new Map(
 	friends
@@ -26,7 +47,8 @@ const friendsByUrl = new Map(
 const subscribedFriendUrls = new Set(
 	feed.sources.map((source) => normalizeFriendUrl(source.friendUrl)),
 );
-const unsubscribedFriends = friends.filter(
+// 仅提示本地配置的友链：远程友链数量多，未探测到 feed 属正常情况，不在此罗列
+const unsubscribedFriends = localFriends.filter(
 	(friend) => !subscribedFriendUrls.has(normalizeFriendUrl(friend.siteurl)),
 );
 const randomArticleItems = JSON.stringify(

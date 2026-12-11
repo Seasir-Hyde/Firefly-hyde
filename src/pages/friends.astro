@@ -776,23 +776,28 @@ const copyAllOnClick = `navigator.clipboard.writeText('站点名称：${escapedS
                   <form id="friend-link-form" class="space-y-3" data-friends-api-url={REMOTE_FRIENDS_API_URL}>
                     <div>
                       <label class="block text-xs font-medium text-neutral-900 dark:text-neutral-100 mb-1">站点名称 <span class="text-red-500">*</span></label>
-                      <input type="text" name="title" required placeholder="您的站点名称" class="w-full rounded-lg bg-black/5 dark:bg-white/5 border border-(--line-divider) px-3 py-2 text-sm text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-(--primary)/30 focus:border-(--primary) transition-colors" />
+                      <input type="text" name="title" required maxlength="50" placeholder="您的站点名称" class="w-full rounded-lg bg-black/5 dark:bg-white/5 border border-(--line-divider) px-3 py-2 text-sm text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-(--primary)/30 focus:border-(--primary) transition-colors" />
+                      <p class="hidden text-xs text-red-500 mt-1" data-error-for="title"></p>
                     </div>
                     <div>
                       <label class="block text-xs font-medium text-neutral-900 dark:text-neutral-100 mb-1">站点描述 <span class="text-red-500">*</span></label>
-                      <input type="text" name="desc" required placeholder="您的站点描述" class="w-full rounded-lg bg-black/5 dark:bg-white/5 border border-(--line-divider) px-3 py-2 text-sm text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-(--primary)/30 focus:border-(--primary) transition-colors" />
+                      <input type="text" name="desc" required maxlength="200" placeholder="您的站点描述" class="w-full rounded-lg bg-black/5 dark:bg-white/5 border border-(--line-divider) px-3 py-2 text-sm text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-(--primary)/30 focus:border-(--primary) transition-colors" />
+                      <p class="hidden text-xs text-red-500 mt-1" data-error-for="desc"></p>
                     </div>
                     <div>
                       <label class="block text-xs font-medium text-neutral-900 dark:text-neutral-100 mb-1">站点链接 <span class="text-red-500">*</span></label>
                       <input type="url" name="siteUrl" required placeholder="https://example.com" class="w-full rounded-lg bg-black/5 dark:bg-white/5 border border-(--line-divider) px-3 py-2 text-sm text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-(--primary)/30 focus:border-(--primary) transition-colors" />
+                      <p class="hidden text-xs text-red-500 mt-1" data-error-for="siteUrl"></p>
                     </div>
                     <div>
-                      <label class="block text-xs font-medium text-neutral-900 dark:text-neutral-100 mb-1">头像链接 <span class="text-red-500">*</span></label>
-                      <input type="url" name="imgUrl" required placeholder="https://example.com/avatar.png" class="w-full rounded-lg bg-black/5 dark:bg-white/5 border border-(--line-divider) px-3 py-2 text-sm text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-(--primary)/30 focus:border-(--primary) transition-colors" />
+                      <label class="block text-xs font-medium text-neutral-900 dark:text-neutral-100 mb-1">头像链接（可选）</label>
+                      <input type="url" name="imgUrl" placeholder="https://example.com/avatar.png" class="w-full rounded-lg bg-black/5 dark:bg-white/5 border border-(--line-divider) px-3 py-2 text-sm text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-(--primary)/30 focus:border-(--primary) transition-colors" />
+                      <p class="hidden text-xs text-red-500 mt-1" data-error-for="imgUrl"></p>
                     </div>
                     <div>
                       <label class="block text-xs font-medium text-neutral-900 dark:text-neutral-100 mb-1">联系邮箱（可选）</label>
                       <input type="email" name="email" placeholder="方便站长必要时联系" class="w-full rounded-lg bg-black/5 dark:bg-white/5 border border-(--line-divider) px-3 py-2 text-sm text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-(--primary)/30 focus:border-(--primary) transition-colors" />
+                      <p class="hidden text-xs text-red-500 mt-1" data-error-for="email"></p>
                     </div>
                     <div>
                       <label class="block text-xs font-medium text-neutral-900 dark:text-neutral-100 mb-1">留言（可选）</label>
@@ -803,6 +808,7 @@ const copyAllOnClick = `navigator.clipboard.writeText('站点名称：${escapedS
                         <svg class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="2657" width="16" height="16"><path d="M711.5008 695.9872l-268.4672-83.0208L711.5008 302.592l-351.488 310.3744L153.6 530.688 814.72 179.2l-103.2192 516.7872z m-268.4672 124.1344v-145.0752l82.9952 41.1136-82.9952 103.9616z" fill="#ffffff" p-id="2658"></path></svg>
                         <span>提交申请</span>
                       </button>
+                      <p id="friend-form-cooldown" class="hidden text-center text-xs text-neutral-500 dark:text-neutral-400 mt-2"></p>
                     </div>
                   </form>
                 </div>
@@ -824,6 +830,7 @@ const copyAllOnClick = `navigator.clipboard.writeText('站点名称：${escapedS
               <div>
                 <p class="font-semibold text-green-600 dark:text-green-400">申请已提交！</p>
                 <p class="text-xs text-green-500/80 dark:text-green-400/80 mt-1">审核通过后会尽快添加您的友链，请耐心等待</p>
+                <p id="friend-success-countdown" class="text-xs text-neutral-500 dark:text-neutral-400 mt-2"></p>
               </div>
             </div>
           </div>
@@ -1037,7 +1044,7 @@ const copyAllOnClick = `navigator.clipboard.writeText('站点名称：${escapedS
   </script>
 
   <script is:inline>
-    // 申请友链表单逻辑
+    // 申请友链表单逻辑：实时校验 + 提交校验 + 同 IP 24 小时限流 + 冷却倒计时
     function initFriendForm() {
       // 获取表单、提交按钮、成功提示、步骤容器
       var form = document.getElementById('friend-link-form');
@@ -1047,69 +1054,301 @@ const copyAllOnClick = `navigator.clipboard.writeText('站点名称：${escapedS
 
       // 防止重复初始化（swup 切换页面时会再次触发）
       if (!form || !submitBtn || submitBtn.dataset.initialized) return;
+      submitBtn.dataset.initialized = 'true';
 
       // 友链接口地址由构建期注入到表单的 data 属性，避免多处硬编码
       var apiUrl = form.dataset.friendsApiUrl || '';
-
-      // 防重复提交标记
+      var LOCK_KEY = 'friend_apply_lock_until';
+      var COOLDOWN_MS = 24 * 60 * 60 * 1000;
       var isSubmitting = false;
+      var lockUntil = 0;
 
-      submitBtn.dataset.initialized = 'true';
+      // ---------- 校验规则（与服务端二次校验保持一致） ----------
+      var TITLE_ALLOWED = /^[\p{L}\p{N}\p{M}\s\-_.·'’()（）\[\]【】《》|]+$/u;
+      var IMAGE_EXT = /\.(png|jpe?g|gif|webp|svg|avif|ico|bmp)$/i;
+
+      function textLen(value) {
+        return Array.from(String(value)).length;
+      }
+      // 内网 / 保留地址 / 非公网域名
+      function isPrivateHost(host) {
+        if (!host) return true;
+        if (host === 'localhost' || host.indexOf('.localhost') > -1) return true;
+        if (/\.(local|internal|lan|home|corp)$/.test(host)) return true;
+        var v4 = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+        if (v4) {
+          var a = Number(v4[1]);
+          var b = Number(v4[2]);
+          return (
+            a === 0 || a === 10 || a === 127 ||
+            (a === 100 && b >= 64 && b <= 127) ||
+            (a === 169 && b === 254) ||
+            (a === 172 && b >= 16 && b <= 31) ||
+            (a === 192 && b === 168) ||
+            (a === 192 && b === 0) ||
+            (a === 198 && (b === 18 || b === 19)) ||
+            a >= 224
+          );
+        }
+        if (host.charAt(0) === '[') {
+          var v6 = host.slice(1, -1).toLowerCase();
+          return v6 === '::1' || v6 === '::' || v6.indexOf('fc') === 0 || v6.indexOf('fd') === 0 || /^fe[89ab]/.test(v6);
+        }
+        return false;
+      }
+      // 合法公网 http(s) 地址：禁止内网地址、裸 IP 与无效域名
+      function isPublicHttpUrl(value) {
+        var url;
+        try {
+          url = new URL(String(value).trim());
+        } catch (e) {
+          return false;
+        }
+        if (url.protocol !== 'http:' && url.protocol !== 'https:') return false;
+        if (url.username || url.password) return false;
+        var host = url.hostname.toLowerCase();
+        if (!host || host.charAt(0) === '[' || isPrivateHost(host)) return false;
+        if (host.length > 253) return false;
+        return /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{1,59})$/i.test(host);
+      }
+      // 标准邮箱：仅 ASCII，禁止中文 / 全角 / 连续点
+      function isValidEmail(value) {
+        var email = String(value).trim();
+        if (!email) return false;
+        if (!/^[\x21-\x7E]+$/.test(email)) return false;
+        if (email.indexOf('..') > -1) return false;
+        return /^[A-Za-z0-9][A-Za-z0-9._%+-]*@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/.test(email);
+      }
+
+      var validators = {
+        title: function(v) {
+          if (!v) return '请填写站点名称';
+          if (textLen(v) < 2 || textLen(v) > 50) return '站点名称长度需为 2-50 个字符';
+          if (!TITLE_ALLOWED.test(v)) return '站点名称不能包含特殊符号或 HTML 标签';
+          return '';
+        },
+        desc: function(v) {
+          if (!v) return '请填写站点描述';
+          if (textLen(v) < 10 || textLen(v) > 200) return '站点描述长度需为 10-200 个字符';
+          if (/[<>]/.test(v)) return '站点描述不能包含 HTML 标签或脚本';
+          return '';
+        },
+        siteUrl: function(v) {
+          if (!v) return '请填写站点链接';
+          if (!/^https?:\/\//i.test(v)) return '站点链接需以 http:// 或 https:// 开头';
+          if (!isPublicHttpUrl(v)) return '请填写有效的公网域名，不能使用内网或本地地址';
+          return '';
+        },
+        imgUrl: function(v) {
+          if (!v) return '';
+          if (!isPublicHttpUrl(v)) return '头像链接需为合法的公网 http/https 地址';
+          var path = '';
+          try {
+            path = new URL(v).pathname;
+          } catch (e) {
+            return '头像链接格式不正确';
+          }
+          if (!IMAGE_EXT.test(path)) return '头像链接需指向图片文件（png/jpg/gif/webp/svg 等）';
+          return '';
+        },
+        email: function(v) {
+          if (!v) return '';
+          if (!isValidEmail(v)) return '邮箱格式不正确，请使用标准邮箱地址（不支持中文或全角字符）';
+          return '';
+        }
+      };
+
+      // ---------- 错误提示与按钮状态 ----------
+      function fieldInput(name) {
+        return form.querySelector('[name="' + name + '"]');
+      }
+      function setFieldError(name, message) {
+        var input = fieldInput(name);
+        var el = form.querySelector('[data-error-for="' + name + '"]');
+        if (el) {
+          el.textContent = message || '';
+          el.classList.toggle('hidden', !message);
+        }
+        if (input) {
+          input.classList.toggle('friend-input-error', !!message);
+          input.setAttribute('aria-invalid', message ? 'true' : 'false');
+        }
+      }
+      function validateField(name) {
+        var input = fieldInput(name);
+        var message = input ? validators[name](input.value.trim()) : '';
+        setFieldError(name, message);
+        return message;
+      }
+      function showToast(message) {
+        var toast = document.createElement('div');
+        toast.className = 'cc-toast error';
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        setTimeout(function() {
+          toast.style.opacity = '0';
+          toast.style.transition = 'opacity 0.3s';
+          setTimeout(function() { toast.remove(); }, 300);
+        }, 3000);
+      }
+      function setButton(text, disabled) {
+        var span = submitBtn.querySelector('span');
+        if (span) span.textContent = text;
+        submitBtn.disabled = !!disabled;
+      }
+
+      // ---------- 提交冷却倒计时（同一 IP 24 小时仅可提交一次） ----------
+      function formatRemain(ms) {
+        var total = Math.max(0, Math.floor(ms / 1000));
+        var h = Math.floor(total / 3600);
+        var m = Math.floor((total % 3600) / 60);
+        var s = total % 60;
+        var pad = function(n) { return (n < 10 ? '0' : '') + n; };
+        return pad(h) + ':' + pad(m) + ':' + pad(s);
+      }
+      function renderCooldown() {
+        var remain = lockUntil - Date.now();
+        var tipEl = document.getElementById('friend-form-cooldown');
+        var successTip = document.getElementById('friend-success-countdown');
+        if (remain > 0) {
+          var remainText = formatRemain(remain);
+          if (tipEl) {
+            tipEl.textContent = '同一 IP 24 小时内仅可提交一次，' + remainText + ' 后可再次提交';
+            tipEl.classList.remove('hidden');
+          }
+          if (successTip) successTip.textContent = '可再次提交倒计时：' + remainText;
+          setButton('已提交', true);
+          return;
+        }
+        lockUntil = 0;
+        try { localStorage.removeItem(LOCK_KEY); } catch (e) {}
+        if (tipEl) {
+          tipEl.textContent = '';
+          tipEl.classList.add('hidden');
+        }
+        if (successTip) successTip.textContent = '';
+        if (submitBtn.dataset.submitted !== 'true') setButton('提交申请', false);
+      }
+      function startCooldown() {
+        if (window.__friendCooldownTimer) clearInterval(window.__friendCooldownTimer);
+        renderCooldown();
+        window.__friendCooldownTimer = setInterval(function() {
+          renderCooldown();
+          if (lockUntil <= Date.now()) {
+            clearInterval(window.__friendCooldownTimer);
+            window.__friendCooldownTimer = null;
+          }
+        }, 1000);
+      }
+
+      // 恢复上次提交后的冷却状态（刷新页面依然禁用提交）
+      try {
+        lockUntil = parseInt(localStorage.getItem(LOCK_KEY) || '0', 10) || 0;
+      } catch (e) {
+        lockUntil = 0;
+      }
+      if (lockUntil > Date.now()) {
+        startCooldown();
+      } else {
+        lockUntil = 0;
+        try { localStorage.removeItem(LOCK_KEY); } catch (e) {}
+      }
+
+      // ---------- 实时校验：失焦必校验，输入时修正已出现的错误 ----------
+      ['title', 'desc', 'siteUrl', 'imgUrl', 'email'].forEach(function(name) {
+        var input = fieldInput(name);
+        if (!input) return;
+        input.addEventListener('blur', function() {
+          validateField(name);
+        });
+        input.addEventListener('input', function() {
+          var el = form.querySelector('[data-error-for="' + name + '"]');
+          if (el && !el.classList.contains('hidden')) validateField(name);
+        });
+      });
+
       submitBtn.addEventListener('click', async function() {
         if (isSubmitting) return;
-        isSubmitting = true;
-
-        // 读取表单字段并去掉首尾空格
-        var title = form.querySelector('input[name="title"]').value.trim();
-        var desc = form.querySelector('input[name="desc"]').value.trim();
-        var siteUrl = form.querySelector('input[name="siteUrl"]').value.trim();
-        var imgUrl = form.querySelector('input[name="imgUrl"]').value.trim();
-        var email = form.querySelector('input[name="email"]').value.trim();
-        var message = form.querySelector('textarea[name="message"]').value.trim();
-
-        // 校验：任一必填项为空则弹 toast 并返回
-        if (!title || !desc || !siteUrl || !imgUrl) {
-          isSubmitting = false;
-          var toast = document.createElement('div');
-          toast.className = 'cc-toast error';
-          toast.textContent = '请填写完整信息';
-          document.body.appendChild(toast);
-          setTimeout(function() { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.3s'; setTimeout(function() { toast.remove(); }, 300); }, 3000);
+        // 冷却期内禁止重复提交
+        if (lockUntil > Date.now()) {
+          startCooldown();
+          showToast('同一 IP 24 小时内仅可提交一次，请稍后再试');
           return;
         }
 
-        // 进入提交状态：禁用按钮、文案改为"提交中..."
-        submitBtn.disabled = true;
-        submitBtn.querySelector('span').textContent = '提交中...';
+        // 全量校验：错误提示直接对应到表单项
+        var firstInvalid = null;
+        var firstMessage = '';
+        var order = ['title', 'desc', 'siteUrl', 'imgUrl', 'email'];
+        for (var i = 0; i < order.length; i++) {
+          var msg = validateField(order[i]);
+          if (msg && !firstInvalid) {
+            firstInvalid = fieldInput(order[i]);
+            firstMessage = msg;
+          }
+        }
+        if (firstInvalid) {
+          showToast(firstMessage);
+          firstInvalid.focus();
+          return;
+        }
+
+        isSubmitting = true;
+        var submitted = false;
+        setButton('提交中...', true);
 
         try {
           // 向后端提交申请，状态默认为 pending
           var res = await fetch(apiUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ title: title, desc: desc, siteUrl: siteUrl, imgUrl: imgUrl, email: email, message: message })
+            body: JSON.stringify({
+              title: fieldInput('title').value.trim(),
+              desc: fieldInput('desc').value.trim(),
+              siteUrl: fieldInput('siteUrl').value.trim(),
+              imgUrl: fieldInput('imgUrl').value.trim(),
+              email: fieldInput('email').value.trim(),
+              message: (form.querySelector('textarea[name="message"]') || { value: '' }).value.trim()
+            })
           });
 
-          var data = await res.json();
-          if (!res.ok) throw new Error(data.message || '提交失败');
-          if (!data.success) throw new Error(data.message || '提交失败');
-          // 提交成功：隐藏步骤、显示成功提示
+          var data = null;
+          try {
+            data = await res.json();
+          } catch (e) {
+            data = null;
+          }
+
+          // 服务端限流：同步冷却时间，避免刷新后继续尝试
+          if (res.status === 429 && data && data.retryAfter) {
+            submitted = true;
+            lockUntil = Date.now() + Number(data.retryAfter) * 1000;
+            try { localStorage.setItem(LOCK_KEY, String(lockUntil)); } catch (e) {}
+            startCooldown();
+            showToast(data.message || '同一 IP 24 小时内仅可提交一次');
+            return;
+          }
+          if (!res.ok || !data || !data.success) {
+            throw new Error((data && data.message) || '提交失败，请稍后重试');
+          }
+
+          // 提交成功：锁定 24 小时冷却并展示倒计时
+          submitted = true;
+          submitBtn.dataset.submitted = 'true';
+          lockUntil = Date.now() + COOLDOWN_MS;
+          try { localStorage.setItem(LOCK_KEY, String(lockUntil)); } catch (e) {}
           if (stepsEl) stepsEl.style.display = 'none';
           successEl.classList.remove('hidden');
           successEl.style.display = 'flex';
+          setButton('已提交', true);
+          startCooldown();
         } catch (err) {
-          // 网络/后端错误：转换文案并弹 toast
-          var msg = err.message === 'Failed to fetch' ? '网络连接失败，请检查网络' : (err.message || '提交失败，请稍后重试');
-          var toast = document.createElement('div');
-          toast.className = 'cc-toast error';
-          toast.textContent = msg;
-          document.body.appendChild(toast);
-          setTimeout(function() { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.3s'; setTimeout(function() { toast.remove(); }, 300); }, 3000);
+          // 网络/后端错误：转换文案并弹 toast，恢复按钮可再次提交
+          var message = err && err.message === 'Failed to fetch' ? '网络连接失败，请检查网络' : ((err && err.message) || '提交失败，请稍后重试');
+          showToast(message);
         } finally {
-          // 恢复按钮状态
           isSubmitting = false;
-          submitBtn.disabled = false;
-          submitBtn.querySelector('span').textContent = '提交申请';
+          if (!submitted) setButton('提交申请', false);
         }
       });
     }
@@ -2678,6 +2917,12 @@ const copyAllOnClick = `navigator.clipboard.writeText('站点名称：${escapedS
     }
     .cc-toast.error {
       background: rgba(220, 38, 38, 0.95);
+    }
+
+    /* 友链申请表单校验失败时的输入框错误态 */
+    .friend-input-error {
+      border-color: #ef4444 !important;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12) !important;
     }
 
     /* 申请友链按钮点击后的高亮动画 */
