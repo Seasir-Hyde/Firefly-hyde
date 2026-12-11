@@ -151,6 +151,13 @@ export const booknavConfig: BooknavGroup[] = [
 				desc: "飞萤之火自无梦的长夜亮起",
 				weight: 9,
 			},
+			{
+				title: "Mizuki-Ultra",
+				url: "https://docs.mizuki.mysqil.com/",
+				desc: "一个简约&功能丰富的 Astro 博客 主题",
+				icon: "https://docs.mizuki.mysqil.com/favicon.png",
+				weight: 10,
+			},
 		],
 	},
 ];

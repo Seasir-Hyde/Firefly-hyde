@@ -23,7 +23,7 @@ admin/
 └─ edgeone.json         EdgeOne 项目配置（maxDuration、/assets/* 缓存）
 ```
 
-> 生产构建时，根 `scripts/assemble-admin-dist.mjs` 会把 `admin/dist`（Vite 产物）拷到主博客 `dist/admin/`，并把 `edge-functions/`、`cloud-functions/`、`middleware.js`、`edgeone.json` 拍平到主博客 `dist/` 根级，由 Makers 按根约定发现函数。
+> 生产构建时，根 `scripts/prepare-deploy-dist.mjs` 会把 `admin/dist`（Vite 产物）拷到主博客 `dist/admin/`，并把 `edge-functions/`、`cloud-functions/`、`middleware.js`、`edgeone.json` 拍平到主博客 `dist/` 根级，由 Makers 按根约定发现函数。
 
 ## 本地开发
 
@@ -62,7 +62,7 @@ BUILD_ADMIN=1 pnpm build        # astro build + pagefind + assemble-admin-dist�
 edgeone makers deploy ./dist -n firefly-xiangfeng --token $EDGEONE_PAGES_API_TOKEN
 ```
 
-> `BUILD_ADMIN` 开关：`assemble-admin-dist.mjs` 仅在 `BUILD_ADMIN=1` 时把 admin 产物拍平进 `dist/`，否则跳过只出博客。这是为了让普通主题用户 `pnpm build` 不被 admin 拖累；本仓库 CNB 流水线已显式开启。
+> `BUILD_ADMIN` 开关：`prepare-deploy-dist.mjs` 仅在 `BUILD_ADMIN=1` 时把 admin 产物拍平进 `dist/`，否则跳过只出博客。这是为了让普通主题用户 `pnpm build` 不被 admin 拖累；本仓库 CNB 流水线已显式开启。
 
 push 到 main 分支后 CNB 自动跑上述流程。访问 `https://博客域名/admin/` 进入后台，`/api/*` 同域命中函数。
 
