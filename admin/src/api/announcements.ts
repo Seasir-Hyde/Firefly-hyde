@@ -1,8 +1,11 @@
 // 公告（Announcements）API 封装：走 Edge Functions + KV（单 key 存数组，秒级生效）
 // 与后端 edge-functions/api/announcements/index.js 数据模型保持一致
+//
+// 数据源统一（2026-12-11）：KV 是公告内容的唯一可写源，前台运行时读
+// /api/public/announcements 渲染；博客 src/config/announcementConfig.ts 退为兜底/种子。
 import { apiClient } from "./client";
 
-// 公告链接（对齐博客 src/config/announcementConfig.ts 的 link 结构）
+// 公告链接（对齐博客 src/types/announcementConfig.ts 的 links 结构）
 export interface AnnouncementLink {
 	enable: boolean;
 	text: string;
@@ -16,7 +19,8 @@ export interface Announcement {
 	title: string;
 	content: string;
 	closable: boolean;
-	link?: AnnouncementLink;
+	/** 公告链接，统一为数组（与博客侧一致） */
+	links?: AnnouncementLink[];
 	createdAt?: string;
 	updatedAt?: string;
 }
@@ -31,7 +35,7 @@ export interface SaveAnnouncementPayload {
 	title: string;
 	content: string;
 	closable: boolean;
-	link?: AnnouncementLink | null;
+	links?: AnnouncementLink[];
 }
 
 export const announcementsApi = {

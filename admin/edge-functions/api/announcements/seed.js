@@ -16,7 +16,10 @@ const DATA_KEY = "announcements_all";
 function json(data, status = 200) {
 	return new Response(JSON.stringify(data), {
 		status,
-		headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+		headers: {
+			"content-type": "application/json; charset=utf-8",
+			"cache-control": "no-store",
+		},
 	});
 }
 function unauthorized(message = "未登录或会话已过期") {
@@ -61,7 +64,11 @@ async function verifyJwt(token, secret) {
 		["sign"],
 	);
 	const expected = new Uint8Array(
-		await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(signingInput)),
+		await crypto.subtle.sign(
+			"HMAC",
+			key,
+			new TextEncoder().encode(signingInput),
+		),
 	);
 	// 畸形 token 的 base64url 解码会抛异常（atob 遇非法字符），捕获后按验签失败处理，避免 545
 	let actual;
@@ -77,13 +84,24 @@ async function verifyJwt(token, secret) {
 	} catch {
 		return null;
 	}
-	if (typeof payload.exp !== "number" || payload.exp < Math.floor(Date.now() / 1000)) return null;
+	if (
+		typeof payload.exp !== "number" ||
+		payload.exp < Math.floor(Date.now() / 1000)
+	)
+		return null;
 	return payload;
 }
 async function requireAuth(context) {
 	const secret = context.env?.JWT_SECRET;
-	if (!secret) return { ok: false, response: json({ error: "server_misconfigured" }, 500) };
-	const token = readCookie(context.request.headers.get("cookie"), SESSION_COOKIE);
+	if (!secret)
+		return {
+			ok: false,
+			response: json({ error: "server_misconfigured" }, 500),
+		};
+	const token = readCookie(
+		context.request.headers.get("cookie"),
+		SESSION_COOKIE,
+	);
 	if (!token) return { ok: false, response: unauthorized() };
 	const payload = await verifyJwt(token, secret);
 	if (!payload) return { ok: false, response: unauthorized() };
@@ -98,16 +116,29 @@ function getKV() {
 	return firefly_kv;
 }
 
-// ---------- 种子数据（转自 src/config/announcementConfig.ts） ----------
+// ---------- 种子数据（与 src/config/announcementConfig.ts 逐字一致） ----------
+// 2026-12-11 修正：原先这里是手抄的过时副本（内容写的是「我是像风」、closable:false、
+// 只有一个链接），与仓库配置早已分叉 —— 这正是两端公告不一致的根因之一。
+// 改 KV 之前务必同步修改 src/config/announcementConfig.ts。
+// 链接统一为 links 数组（与博客侧一致）。
 function seedAnnouncements() {
 	const now = new Date().toISOString();
 	return [
 		{
 			id: crypto.randomUUID(),
 			title: "📢 欢迎来访者",
-			content: "👋🏻 Hi，我是像风，欢迎您！",
-			closable: false,
-			link: { enable: true, text: "了解更多", url: "/about/", external: false },
+			content:
+				"👋🏻 Hi，我是Hyde，欢迎来到我的博客！这里是分享知识、交流想法的地方。希望你能在这里找到有价值的内容！\n本站已开源",
+			closable: true,
+			links: [
+				{ enable: true, text: "了解更多", url: "/about/", external: false },
+				{
+					enable: true,
+					text: "开源地址",
+					url: "https://github.com/Seasir-Hyde/Firefly-hyde",
+					external: true,
+				},
+			],
 			createdAt: now,
 			updatedAt: now,
 		},
@@ -124,7 +155,10 @@ export async function onRequest(context) {
 	const kv = getKV();
 	if (!kv) {
 		return json(
-			{ error: "KV 未绑定：firefly_kv 全局变量不可用，请确认命名空间已绑定且已重新部署" },
+			{
+				error:
+					"KV 未绑定：firefly_kv 全局变量不可用，请确认命名空间已绑定且已重新部署",
+			},
 			500,
 		);
 	}
@@ -135,7 +169,12 @@ export async function onRequest(context) {
 	const existing = await kv.get(DATA_KEY, { type: "json" });
 	const existingCount = Array.isArray(existing) ? existing.length : 0;
 	if (existingCount > 0 && !force) {
-		return json({ ok: true, skipped: true, reason: "已有数据，未导入（用 ?force=1 强制重种）", total: existingCount });
+		return json({
+			ok: true,
+			skipped: true,
+			reason: "已有数据，未导入（用 ?force=1 强制重种）",
+			total: existingCount,
+		});
 	}
 
 	const items = seedAnnouncements();

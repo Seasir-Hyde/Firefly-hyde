@@ -14,7 +14,11 @@
  * JWT 验签（Web Crypto HMAC-SHA256）、KV 访问、响应封装全部内联。
  *
  * 数据模型（对齐博客 src/config/announcementConfig.ts）：
- *   { id, title, content, closable, link?: { enable, text, url, external }, createdAt, updatedAt }
+ *   { id, title, content, closable, links?: [{ enable, text, url, external }], createdAt, updatedAt }
+ *
+ * 链接统一为 links 数组（原先是单个 link 对象，与博客侧 links 数组分叉，
+ * 导致本地「了解更多 + 开源地址」两个链接在后台无法表达）。
+ * 为兼容 KV 里可能存在的旧数据，读取时会把单个 link 规整进 links。
  */
 
 const SESSION_COOKIE = "firefly_admin_token";
@@ -24,7 +28,11 @@ const DATA_KEY = "announcements_all";
 function json(data, status = 200, extraHeaders = {}) {
 	return new Response(JSON.stringify(data), {
 		status,
-		headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...extraHeaders },
+		headers: {
+			"content-type": "application/json; charset=utf-8",
+			"cache-control": "no-store",
+			...extraHeaders,
+		},
 	});
 }
 function unauthorized(message = "未登录或会话已过期") {
@@ -73,7 +81,11 @@ async function verifyJwt(token, secret) {
 		["sign"],
 	);
 	const expected = new Uint8Array(
-		await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(signingInput)),
+		await crypto.subtle.sign(
+			"HMAC",
+			key,
+			new TextEncoder().encode(signingInput),
+		),
 	);
 	// 畸形 token 的 base64url 解码会抛异常（atob 遇非法字符），捕获后按验签失败处理，避免 545
 	let actual;
@@ -89,13 +101,24 @@ async function verifyJwt(token, secret) {
 	} catch {
 		return null;
 	}
-	if (typeof payload.exp !== "number" || payload.exp < Math.floor(Date.now() / 1000)) return null;
+	if (
+		typeof payload.exp !== "number" ||
+		payload.exp < Math.floor(Date.now() / 1000)
+	)
+		return null;
 	return payload;
 }
 async function requireAuth(context) {
 	const secret = context.env?.JWT_SECRET;
-	if (!secret) return { ok: false, response: json({ error: "server_misconfigured" }, 500) };
-	const token = readCookie(context.request.headers.get("cookie"), SESSION_COOKIE);
+	if (!secret)
+		return {
+			ok: false,
+			response: json({ error: "server_misconfigured" }, 500),
+		};
+	const token = readCookie(
+		context.request.headers.get("cookie"),
+		SESSION_COOKIE,
+	);
 	if (!token) return { ok: false, response: unauthorized() };
 	const payload = await verifyJwt(token, secret);
 	if (!payload) return { ok: false, response: unauthorized() };
@@ -130,16 +153,53 @@ function normalizeLink(input) {
 		external: input.external === true,
 	};
 }
+
+/**
+ * 规整 links 数组。
+ * 入参可以是数组（正常）或单个对象（旧数据里的 link 字段），
+ * 输出统一为数组；无效项丢弃。
+ */
+function normalizeLinks(input) {
+	const raw = Array.isArray(input) ? input : input ? [input] : [];
+	const out = [];
+	for (const item of raw) {
+		const link = normalizeLink(item);
+		if (link) out.push(link);
+	}
+	return out.length ? out : undefined;
+}
+
+/**
+ * 读取时把历史单 link 迁进 links，保证两端模型一致。
+ * （旧 KV 数据用 link 字段，新写入统一用 links 数组）
+ */
+function readAnnouncement(item) {
+	if (!item || typeof item !== "object") return null;
+	const out = { ...item };
+	if (!Array.isArray(out.links)) {
+		const legacy = normalizeLinks(out.link);
+		if (legacy) out.links = legacy;
+	}
+	if (out.links) delete out.link;
+	return out;
+}
+
 function normalizeAnnouncement(input, existing) {
 	const now = new Date().toISOString();
 	const a = existing ? { ...existing } : {};
 	a.id = existing?.id || (input.id ? String(input.id) : crypto.randomUUID());
 	a.title = typeof input.title === "string" ? input.title : a.title || "";
-	a.content = typeof input.content === "string" ? input.content : a.content || "";
-	a.closable = typeof input.closable === "boolean" ? input.closable : (a.closable ?? true);
-	const link = normalizeLink(input.link);
-	if (link) a.link = link;
-	else if (input.link === null || (input.link && !normalizeLink(input.link))) a.link = undefined;
+	a.content =
+		typeof input.content === "string" ? input.content : a.content || "";
+	a.closable =
+		typeof input.closable === "boolean" ? input.closable : (a.closable ?? true);
+
+	// links 数组（主）；同时兼容传入单个 link 的旧客户端
+	const links = normalizeLinks(input.links ?? input.link);
+	if (links) a.links = links;
+	else if (input.links === null || input.link === null) a.links = undefined;
+	delete a.link;
+
 	a.createdAt = existing?.createdAt || now;
 	a.updatedAt = now;
 	for (const k of Object.keys(a)) if (a[k] === undefined) delete a[k];
@@ -148,7 +208,15 @@ function normalizeAnnouncement(input, existing) {
 
 // ---------- 列表（GET） ----------
 async function handleGet(_context, kv) {
-	const items = await readAll(kv);
+	const raw = await readAll(kv);
+	// 规整历史数据（单 link → links 数组）并按更新时间倒序：
+	// 前台取第一条作为最新公告，后台列表也按最新在前展示。
+	const items = raw
+		.map((it) => readAnnouncement(it))
+		.filter((it) => it !== null)
+		.sort((a, b) =>
+			String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")),
+		);
 	return json({ announcements: items, total: items.length });
 }
 
@@ -182,10 +250,10 @@ async function handlePut(context, kv) {
 	if (!id) return badRequest("缺少 id");
 
 	const arr = await readAll(kv);
-	const i = arr.findIndex((a) => a.id === id);
+	const i = arr.findIndex((a) => a?.id === id);
 	if (i === -1) return json({ error: "未找到该公告" }, 404);
 
-	arr[i] = normalizeAnnouncement({ ...body, id }, arr[i]);
+	arr[i] = normalizeAnnouncement({ ...body, id }, readAnnouncement(arr[i]));
 	await writeAll(kv, arr);
 	return json({ ok: true, announcement: arr[i] });
 }
@@ -197,7 +265,7 @@ async function handleDelete(context, kv) {
 	if (!id) return badRequest("缺少 id");
 
 	const arr = await readAll(kv);
-	const i = arr.findIndex((a) => a.id === id);
+	const i = arr.findIndex((a) => a?.id === id);
 	if (i === -1) return json({ error: "未找到该公告" }, 404);
 
 	arr.splice(i, 1);
@@ -212,7 +280,10 @@ export async function onRequest(context) {
 	const kv = getKV();
 	if (!kv) {
 		return json(
-			{ error: "KV 未绑定：firefly_kv 全局变量不可用，请确认命名空间已绑定且已重新部署" },
+			{
+				error:
+					"KV 未绑定：firefly_kv 全局变量不可用，请确认命名空间已绑定且已重新部署",
+			},
 			500,
 		);
 	}
@@ -222,5 +293,7 @@ export async function onRequest(context) {
 	if (method === "POST") return handlePost(context, kv);
 	if (method === "PUT") return handlePut(context, kv);
 	if (method === "DELETE") return handleDelete(context, kv);
-	return json({ error: "method_not_allowed" }, 405, { Allow: "GET, POST, PUT, DELETE" });
+	return json({ error: "method_not_allowed" }, 405, {
+		Allow: "GET, POST, PUT, DELETE",
+	});
 }

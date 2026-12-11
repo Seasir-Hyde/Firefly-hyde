@@ -3,7 +3,7 @@
 // 输出的 ADMIN_PASSWORD_HASH 填到 EdgeOne 项目环境变量
 //
 // 算法：PBKDF2-SHA256，10 万次迭代，16 字节盐；输出格式 "pbkdf2$100000$<saltB64>$<hashB64>"
-// 与 edge-functions/_shared/password.ts 中的校验函数保持一致
+// 与 cloud-functions/api/auth/login.js 中的 verifyPassword 校验逻辑保持一致
 
 import { webcrypto } from "node:crypto";
 

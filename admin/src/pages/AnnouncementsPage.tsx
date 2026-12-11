@@ -1,5 +1,8 @@
-// 公告管理页：Table 列表 + Modal 编辑（含可选链接）+ Popconfirm 删除
+// 公告管理页：Table 列表 + Modal 编辑（支持多个链接）+ Popconfirm 删除
 // 数据走 Edge Functions + KV（单 key 存数组），秒级生效（无需 git 构建）
+//
+// 数据源统一（2026-12-11）：KV 是公告内容的唯一可写源，前台运行时读
+// /api/public/announcements 渲染；博客 src/config/announcementConfig.ts 退为兜底/种子。
 import {
 	IconDelete,
 	IconEdit,
@@ -25,6 +28,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
 import {
 	type Announcement,
+	type AnnouncementLink,
 	announcementsApi,
 	type SaveAnnouncementPayload,
 } from "@/api/announcements";
@@ -33,16 +37,21 @@ import { usePageShell } from "@/hooks/usePageShell";
 
 const { Title, Text } = Typography;
 
+// 编辑器里的单个链接（受控）
+interface EditorLink {
+	enable: boolean;
+	text: string;
+	url: string;
+	external: boolean;
+}
+
 // 编辑器表单状态（受控）
 interface EditorState {
 	id: string | null; // null = 新建
 	title: string;
 	content: string;
 	closable: boolean;
-	linkEnable: boolean;
-	linkText: string;
-	linkUrl: string;
-	linkExternal: boolean;
+	links: EditorLink[]; // 统一为数组，与博客侧一致
 }
 
 function emptyEditor(): EditorState {
@@ -51,10 +60,7 @@ function emptyEditor(): EditorState {
 		title: "",
 		content: "",
 		closable: true,
-		linkEnable: true,
-		linkText: "",
-		linkUrl: "",
-		linkExternal: false,
+		links: [],
 	};
 }
 
@@ -64,30 +70,31 @@ function editorFromItem(a: Announcement): EditorState {
 		title: a.title ?? "",
 		content: a.content ?? "",
 		closable: a.closable ?? true,
-		linkEnable: a.link?.enable ?? true,
-		linkText: a.link?.text ?? "",
-		linkUrl: a.link?.url ?? "",
-		linkExternal: a.link?.external ?? false,
+		links: (a.links ?? []).map((l) => ({
+			enable: l.enable ?? true,
+			text: l.text ?? "",
+			url: l.url ?? "",
+			external: l.external ?? false,
+		})),
 	};
 }
 
-// 编辑器 state → API payload（无 url 则不下发 link）
+// 编辑器 state → API payload（丢弃无 url 的空链接项）
 function editorToPayload(e: EditorState): SaveAnnouncementPayload {
+	const links: AnnouncementLink[] = e.links
+		.filter((l) => l.url.trim())
+		.map((l) => ({
+			enable: l.enable,
+			text: l.text.trim(),
+			url: l.url.trim(),
+			external: l.external,
+		}));
 	const payload: SaveAnnouncementPayload = {
 		title: e.title.trim(),
 		content: e.content,
 		closable: e.closable,
 	};
-	if (e.linkUrl.trim()) {
-		payload.link = {
-			enable: e.linkEnable,
-			text: e.linkText.trim(),
-			url: e.linkUrl.trim(),
-			external: e.linkExternal,
-		};
-	} else {
-		payload.link = null; // 显式清除
-	}
+	payload.links = links.length ? links : [];
 	return payload;
 }
 
@@ -171,11 +178,17 @@ export function AnnouncementsPage() {
 		},
 		{
 			title: "链接",
-			dataIndex: "link",
-			width: 120,
+			dataIndex: "links",
+			width: 160,
 			render: (_: unknown, record) =>
-				record.link?.url ? (
-					<Tag color="blue">{record.link.text || "有链接"}</Tag>
+				record.links?.length ? (
+					<Space spacing={4} wrap>
+						{record.links.map((l, i) => (
+							<Tag key={`${l.url}-${i}`} color="blue">
+								{l.text || l.url}
+							</Tag>
+						))}
+					</Space>
 				) : (
 					<Text type="tertiary">—</Text>
 				),
@@ -239,11 +252,11 @@ export function AnnouncementsPage() {
 						<Text link={{ onClick: () => openEdit(record) }} strong>
 							{title || <Text type="tertiary">（无标题）</Text>}
 						</Text>
-						{record.link?.url ? (
-							<Tag color="blue" size="small">
-								{record.link.text || "有链接"}
+						{record.links?.map((l, i) => (
+							<Tag key={`${l.url}-${i}`} color="blue" size="small">
+								{l.text || l.url}
 							</Tag>
-						) : null}
+						))}
 						{record.closable ? null : (
 							<Tag color="grey" size="small">
 								不可关闭
@@ -397,44 +410,116 @@ export function AnnouncementsPage() {
 					</Space>
 
 					<div style={{ width: "100%" }}>
-						<Text strong>链接（可选）</Text>
-						<Input
-							value={editor.linkUrl}
-							onChange={(v) => setEditor((e) => ({ ...e, linkUrl: v }))}
-							placeholder="链接 URL，留空则不显示链接"
-							style={{ marginTop: 4 }}
-						/>
-					</div>
+						<Space align="center" style={{ marginBottom: 4 }}>
+							<Text strong>链接（可选，可多条）</Text>
+							<Button
+								size="small"
+								icon={<IconPlus />}
+								onClick={() =>
+									setEditor((e) => ({
+										...e,
+										links: [
+											...e.links,
+											{ enable: true, text: "", url: "", external: false },
+										],
+									}))
+								}
+							>
+								添加链接
+							</Button>
+						</Space>
 
-					{editor.linkUrl.trim() ? (
-						<>
-							<div style={{ width: "100%" }}>
-								<Text strong>链接文字</Text>
+						{editor.links.length === 0 ? (
+							<Text type="tertiary" size="small">
+								暂无链接
+							</Text>
+						) : null}
+
+						{editor.links.map((link, index) => (
+							<div
+								key={index}
+								style={{
+									border: "1px solid var(--semi-border-disabled)",
+									borderRadius: 8,
+									padding: 12,
+									display: "flex",
+									flexDirection: "column",
+									gap: 8,
+								}}
+							>
+								<Space align="center" style={{ width: "100%" }}>
+									<Text strong>链接 {index + 1}</Text>
+									<Button
+										size="small"
+										type="danger"
+										theme="borderless"
+										icon={<IconDelete />}
+										onClick={() =>
+											setEditor((e) => ({
+												...e,
+												links: e.links.filter((_, i) => i !== index),
+											}))
+										}
+									>
+										删除
+									</Button>
+								</Space>
+
 								<Input
-									value={editor.linkText}
-									onChange={(v) => setEditor((e) => ({ ...e, linkText: v }))}
-									placeholder="如 了解更多"
-									style={{ marginTop: 4 }}
-								/>
-							</div>
-							<Space align="center">
-								<Text strong>启用链接</Text>
-								<Switch
-									checked={editor.linkEnable}
-									onChange={(v) => setEditor((e) => ({ ...e, linkEnable: v }))}
-								/>
-								<Text strong style={{ marginLeft: 16 }}>
-									新窗口打开
-								</Text>
-								<Switch
-									checked={editor.linkExternal}
+									value={link.url}
 									onChange={(v) =>
-										setEditor((e) => ({ ...e, linkExternal: v }))
+										setEditor((e) => ({
+											...e,
+											links: e.links.map((l, i) =>
+												i === index ? { ...l, url: v } : l,
+											),
+										}))
 									}
+									placeholder="链接 URL（如 /about/ 或 https://github.com/...）"
 								/>
-							</Space>
-						</>
-					) : null}
+								<Input
+									value={link.text}
+									onChange={(v) =>
+										setEditor((e) => ({
+											...e,
+											links: e.links.map((l, i) =>
+												i === index ? { ...l, text: v } : l,
+											),
+										}))
+									}
+									placeholder="链接文字（如 了解更多）"
+								/>
+								<Space align="center">
+									<Text strong>启用链接</Text>
+									<Switch
+										checked={link.enable}
+										onChange={(v) =>
+											setEditor((e) => ({
+												...e,
+												links: e.links.map((l, i) =>
+													i === index ? { ...l, enable: v } : l,
+												),
+											}))
+										}
+									/>
+									<Text strong style={{ marginLeft: 16 }}>
+										新窗口打开
+									</Text>
+									<Switch
+										checked={link.external}
+										onChange={(v) =>
+											setEditor((e) => ({
+												...e,
+												links: e.links.map((l, i) =>
+													i === index ? { ...l, external: v } : l,
+												),
+											}))
+										}
+									/>
+								</Space>
+							</div>
+						))}
+					</div>
 				</Space>
 			</Modal>
 		</div>

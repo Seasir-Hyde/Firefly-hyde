@@ -75,7 +75,7 @@ push 到 main 分支后 CNB 自动跑上述流程。访问 `https://博客域名
 | `ADMIN_USERNAME` | 后台登录用户名 |
 | `ADMIN_PASSWORD_HASH` | 登录密码哈希，格式 `pbkdf2$100000$<salt>$<hash>`，用 `node scripts/generate-password-hash.mjs "<明文>"` 生成；真实值勿写进仓库 |
 | `JWT_SECRET` | 会话 JWT 签名密钥 |
-| `CNB_TOKEN` / `CNB_USERNAME` / `CNB_REPO` / `CNB_BRANCH` | 写回 Git / 触发仓库的 CNB 凭据 |
+| `CNB_TOKEN` / `CNB_USERNAME` / `CNB_REPO` / `CNB_BRANCH` | 写回 Git / 触发仓库的 CNB 凭据。**token 需含授权范围 `repo-cnb-history:r`**，否则「构建记录」页返回 403（缺 scope 时错误体会直接显示在页面上） |
 | `PUBLIC_ALLOWED_ORIGIN` | 公开 API 的 CORS 允许来源（博客域名，如 `https://your-blog.example`） |
 | `WECHAT_WORK_WEBHOOK` | 企业微信群机器人 Webhook；构建通知 + 友链申请通知共用 |
 | `FRIEND_APPLY_WEBHOOK` | 可选，覆盖友链申请专用机器人；未设则用 `WECHAT_WORK_WEBHOOK`（一个机器人时无需配此项） |
@@ -186,3 +186,9 @@ curl -s -b cookies.txt "https://<BLOG_ORIGIN>/api/friend-applications?status=pen
 - **博客侧硬约束**：绝不擅自改动博客前端 class / 样式（见根 `CLAUDE.md`）。
 - **友链审核竞态**：通过申请会读改写 `friends_all`；若友链表有未保存草稿，先刷新再编辑，避免覆盖审核通过新写入的友链。
 - **构建假成功**：任何部署 / 构建汇报必须先跑真命令看真输出，不凭预期编造。
+- **CNB token 授权范围**：读仓库内容与读构建记录用的是**不同的 scope**。
+  - `/-/git/contents`（文章列表、目录树）→ 仓库读权限即可
+  - `/-/build/logs`（构建记录页）→ 额外需要 `repo-cnb-history:r`
+  缺 scope 时 CNB 返回 403，错误体现在 `cnb.js` 里已透传到后台界面，
+  会直接显示 `Missing required scopes: repo-cnb-history:r`，照着补授权范围再换 token 即可。
+  令牌创建入口：<https://cnb.cool/profile/token/create>
