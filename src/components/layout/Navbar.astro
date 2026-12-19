@@ -49,6 +49,14 @@ const navbarBlur =
 		? (backgroundWallpaper.banner?.navbar?.blur ?? 20)
 		: 0;
 
+// 液态玻璃开关：只要当前壁纸 / 透明模式存在玻璃面就开启（与模糊度解耦），
+// 模糊度滑块只控制霜化模糊；模糊度调到 0 时仍保留液态折射。
+// overlay 模式的毛玻璃由 main.css 强制提供；none 纯色模式 / banner 的 transparentMode=none 无玻璃
+const navbarGlassOn =
+	backgroundWallpaper.mode === "banner"
+		? navbarTransparentMode !== "none"
+		: backgroundWallpaper.mode !== "none";
+
 // 获取导航栏标题，如果没有设置则使用 siteConfig.title
 const navbarTitle = siteConfig.navbar.title || siteConfig.title;
 
@@ -123,7 +131,25 @@ const logoVariants = await Promise.all(
 		})),
 );
 ---
-<nav id="navbar" class="z-50" style={`--navbar-glass-blur: ${navbarBlur}px;`} data-transparent-mode={navbarTransparentMode} data-is-home={isHomePageCheck} data-full-width={navbarWidthFull}>
+<svg aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute">
+    <defs>
+        <!-- 液态玻璃折射滤镜（参数对齐 lucasromerodb 的 Liquid Glass 参考）：
+             feTurbulence 生成噪声 → feGaussianBlur 平滑 → feComponentTransfer 拉大噪声对比度
+             （否则位移图集中在 0.5 附近，同等 scale 下折射几乎不可见，
+             尤其全屏模式下滑后壁纸自带模糊）→ feDisplacementMap 扭曲毛玻璃背景。
+             scale 越大扭曲越强，baseFrequency 越小波纹越宽缓；设置面板滑块默认值与此处一致。 -->
+        <filter id="navbar-glass-distortion" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.01 0.01" numOctaves="1" seed="5" result="noise" />
+            <feGaussianBlur in="noise" stdDeviation="3" result="soft-noise" />
+            <feComponentTransfer in="soft-noise" result="displacement-map">
+                <feFuncR type="linear" slope="3.5" intercept="-1.25" />
+                <feFuncG type="linear" slope="3.5" intercept="-1.25" />
+            </feComponentTransfer>
+            <feDisplacementMap in="SourceGraphic" in2="displacement-map" scale="150" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+    </defs>
+</svg>
+<nav id="navbar" class="z-50" style={`--navbar-glass-blur: ${navbarBlur}px;`} data-transparent-mode={navbarTransparentMode} data-is-home={isHomePageCheck} data-full-width={navbarWidthFull} data-glass={navbarGlassOn ? "on" : "off"}>
     <script is:inline define:vars={{
       bannerTMode: backgroundWallpaper.banner?.navbar?.transparentMode || "semi",
       bannerBlur: backgroundWallpaper.banner?.navbar?.blur ?? 20,
@@ -138,6 +164,20 @@ const logoVariants = await Promise.all(
         const navbar = document.getElementById("navbar");
         if (!wm || !navbar) return;
         const isHome = navbar.getAttribute("data-is-home") === "true";
+        // 液态玻璃参数运行时覆盖（设置面板滑块写入 localStorage），
+        // 与 setting-utils.ts 的应用逻辑保持一致
+        const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+        const readStored = (key) => {
+          try {
+            const v = parseFloat(localStorage.getItem(key));
+            return Number.isFinite(v) ? v : null;
+          } catch {
+            return null;
+          }
+        };
+        const storedBlur = readStored("navbarGlassBlur");
+        const storedScale = readStored("navbarGlassScale");
+        const storedFreq = readStored("navbarGlassFrequency");
         let mode;
         let blur;
         if (wm === "fullscreen") {
@@ -146,21 +186,54 @@ const logoVariants = await Promise.all(
         } else if (wm === "banner") {
           mode = bannerTMode === "semifull" && !isHome ? "semi" : bannerTMode;
           blur = mode === "none" ? 0 : bannerBlur;
-        } else {
-          // overlay / none
+        } else if (wm === "none") {
+          // 纯色背景无可模糊对象
           mode = "none";
           blur = 0;
+        } else {
+          // overlay：main.css 强制 20px 毛玻璃
+          mode = "none";
+          blur = 20;
+        }
+        // 用户覆盖的模糊度对所有玻璃模式生效（透明态除外）
+        if (blur > 0 && storedBlur !== null) {
+          blur = clamp(storedBlur, 0, 30);
         }
         navbar.setAttribute("data-transparent-mode", mode);
         navbar.style.setProperty("--navbar-glass-blur", `${blur}px`);
+        // 镜像到 :root：卡片等导航栏外的玻璃面读同一个模糊度（全站玻璃统一）
+        document.documentElement.style.setProperty("--navbar-glass-blur", `${blur}px`);
+        // 同步玻璃面开关：只看当前模式是否存在玻璃面（与模糊度解耦，blur=0 时仍保留液态折射）
+        const glassOn = wm !== "none" && !(wm === "banner" && mode === "none");
+        navbar.setAttribute("data-glass", glassOn ? "on" : "off");
+        // SVG 滤镜参数同步（无法被 CSS 变量驱动）+ 折射总开关（挂 :root，面板/首页图标共用）
+        const scale = storedScale !== null ? clamp(storedScale, 0, 200) : 150;
+        const freq = storedFreq !== null ? clamp(storedFreq, 0.002, 0.03) : 0.01;
+        for (const id of ["navbar-glass-distortion"]) {
+          const turb = document.querySelector(`#${id} feTurbulence`);
+          if (turb) turb.setAttribute("baseFrequency", `${freq} ${freq.toFixed(4)}`);
+          const disp = document.querySelector(`#${id} feDisplacementMap`);
+          if (disp) disp.setAttribute("scale", String(Math.round(scale)));
+        }
+        document.documentElement.setAttribute(
+          "data-glass-distortion",
+          glassOn && scale > 0 ? "on" : "off",
+        );
+        // 面板毛玻璃跟随覆盖（Layout SSR 注入的是配置默认值）
+        if (storedBlur !== null) {
+          document.documentElement.style.setProperty("--navbar-panel-blur", `${Math.max(blur, 2)}px`);
+        }
       })();
     </script>
     <div class:list={[
         className,
         "overflow-visible! h-18 px-4"
     ]}>
-        <div class="mx-auto h-full w-full max-w-(--page-width) grid grid-cols-[auto_minmax(0,1fr)_auto] items-center">
-            <a href={url('/')} class="btn-plain scale-animation rounded-lg h-13 px-3 md:px-5 font-bold active:scale-95">
+        <div class="mx-auto h-full w-full max-w-(--page-width) grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
+        <div class="navbar-island navbar-island--glass flex items-center px-1.5 col-start-1">
+            <span class="navbar-island-plate" aria-hidden="true"></span>
+            <span class="navbar-side-highlight" aria-hidden="true"></span>
+            <a href={url('/')} class="btn-plain scale-animation rounded-full h-10 px-3 font-bold active:scale-95">
                 <div class:list={[
                     "flex flex-row items-center text-md",
                     siteConfig.navbar.followTheme ? "text-(--primary)" : "dark:text-white text-black"
@@ -189,17 +262,22 @@ const logoVariants = await Promise.all(
                     {navbarTitle}
                 </div>
             </a>
-            <div class:list={[
-                "hidden lg:flex items-center space-x-1 col-start-2",
-                isNavbarMenuCentered
-                    ? "justify-center"
-                    : "justify-start pl-2"
-            ]}>
-                {links.map((l) => {
-                    return <DropdownMenu link={l} />;
-                })}
-            </div>
-            <div class="flex col-start-3 justify-self-end">
+        </div>
+        <div class:list={[
+            "navbar-island navbar-island--glass navbar-menu-island hidden lg:flex items-center space-x-0.5 col-start-2 px-2 w-fit max-w-full",
+            isNavbarMenuCentered
+                ? "justify-self-center"
+                : "justify-self-start pl-2"
+        ]}>
+            <span class="navbar-island-plate" aria-hidden="true"></span>
+            <span class="navbar-menu-highlight" aria-hidden="true"></span>
+            {links.map((l) => {
+                return <DropdownMenu link={l} />;
+            })}
+        </div>
+        <div class="navbar-island navbar-island--glass flex col-start-3 justify-self-end items-center px-1.5">
+                <span class="navbar-island-plate" aria-hidden="true"></span>
+                <span class="navbar-side-highlight" aria-hidden="true"></span>
                 <!--<SearchPanel client:load>-->
                 <Search
                     client:idle
@@ -356,6 +434,245 @@ function loadButtonScript() {
 }
 
 loadButtonScript();
+
+/** 指示药丸切换目标时触发一次果冻回弹动画（见 navbar.css 的 navbar-highlight-jelly） */
+function pulseNavbarHighlight(element: HTMLElement) {
+    element.classList.remove("is-jelly");
+    // 强制回流，保证连续切换时动画能重新开始
+    void element.offsetWidth;
+    element.classList.add("is-jelly");
+    element.addEventListener("animationend", () => element.classList.remove("is-jelly"), { once: true });
+}
+
+function initNavbarMenuHighlight() {
+    const menuElement = document.querySelector<HTMLElement>(".navbar-menu-island");
+    if (!menuElement) return;
+    const highlightElement = menuElement.querySelector<HTMLElement>(".navbar-menu-highlight");
+    if (!highlightElement) return;
+    const menu: HTMLElement = menuElement;
+    const highlight: HTMLElement = highlightElement;
+
+    let activeTarget: HTMLElement | null = null;
+    let hoveredTarget: HTMLElement | null = null;
+    let lastTarget: HTMLElement | null = null;
+    let initialized = false;
+
+    function normalizePath(path: string) {
+        return path.replace(/\/+$/, "") || "/";
+    }
+
+    function matchesCurrentPath(link: HTMLAnchorElement, path: string) {
+        if (link.target === "_blank") return false;
+        const href = new URL(link.href, location.href);
+        return href.origin === location.origin && normalizePath(href.pathname) === path;
+    }
+
+    function moveHighlight(target: HTMLElement | null) {
+        if (!target?.isConnected) {
+            highlight.style.opacity = "0";
+            lastTarget = null;
+            return;
+        }
+
+        const menuRect = menu.getBoundingClientRect();
+        const targetRect = target.getBoundingClientRect();
+        highlight.style.transform = `translate3d(${targetRect.left - menuRect.left}px, ${targetRect.top - menuRect.top}px, 0)`;
+        highlight.style.width = `${targetRect.width}px`;
+        highlight.style.height = `${targetRect.height}px`;
+        highlight.style.opacity = "1";
+
+        const changed = target !== lastTarget;
+        lastTarget = target;
+
+        if (!initialized) {
+            initialized = true;
+            requestAnimationFrame(() => highlight.dataset.ready = "true");
+        } else if (changed) {
+            pulseNavbarHighlight(highlight);
+        }
+    }
+
+    function refreshActiveTarget() {
+        const path = normalizePath(location.pathname);
+        activeTarget = null;
+
+        menu.querySelectorAll<HTMLElement>(".dropdown-container").forEach((container) => {
+            const directLink = container.querySelector<HTMLAnchorElement>(":scope > a[data-nav-href]");
+            const childLink = Array.from(container.querySelectorAll<HTMLAnchorElement>(".dropdown-item[href]"))
+                .find((link) => matchesCurrentPath(link, path));
+            const directIsActive = directLink ? matchesCurrentPath(directLink, path) : false;
+            const isActive = directIsActive || !!childLink;
+            const target = directIsActive
+                ? directLink
+                : childLink
+                    ? container.querySelector<HTMLElement>(".dropdown-trigger")
+                    : null;
+
+            container.querySelectorAll<HTMLElement>(":scope > a[data-nav-href], :scope > .dropdown-trigger").forEach((item) => {
+                item.toggleAttribute("data-nav-active", isActive && item === target);
+                if (item instanceof HTMLAnchorElement) {
+                    if (item === target) item.setAttribute("aria-current", "page");
+                    else item.removeAttribute("aria-current");
+                }
+            });
+
+            if (target) activeTarget = target;
+        });
+
+        moveHighlight(hoveredTarget ?? activeTarget);
+    }
+
+    function getMenuTarget(element: EventTarget | null) {
+        if (!(element instanceof Element)) return null;
+        const target = element.closest<HTMLElement>(".dropdown-container > a[data-nav-href], .dropdown-container > .dropdown-trigger");
+        return target && menu.contains(target) ? target : null;
+    }
+
+    menu.addEventListener("pointerover", (event) => {
+        const target = getMenuTarget(event.target);
+        if (target && target !== hoveredTarget) {
+            hoveredTarget = target;
+            moveHighlight(target);
+        }
+    });
+    menu.addEventListener("pointerleave", () => {
+        hoveredTarget = null;
+        moveHighlight(activeTarget);
+    });
+    menu.addEventListener("focusin", (event) => {
+        const target = getMenuTarget(event.target);
+        if (target) {
+            hoveredTarget = target;
+            moveHighlight(target);
+        }
+    });
+    menu.addEventListener("focusout", (event) => {
+        if (event.relatedTarget instanceof Node && menu.contains(event.relatedTarget)) return;
+        hoveredTarget = null;
+        moveHighlight(activeTarget);
+    });
+    window.addEventListener("resize", () => moveHighlight(hoveredTarget ?? activeTarget));
+    document.addEventListener("astro:page-load", refreshActiveTarget);
+    document.addEventListener("swup:contentReplaced", refreshActiveTarget);
+
+    refreshActiveTarget();
+    document.fonts?.ready.then(() => moveHighlight(hoveredTarget ?? activeTarget));
+}
+
+initNavbarMenuHighlight();
+
+function initNavbarSideHighlights() {
+    document.querySelectorAll<HTMLElement>(".navbar-island:not(.navbar-menu-island)").forEach((island) => {
+        if (island.dataset.highlightInitialized === "true") return;
+        const highlightElement = island.querySelector<HTMLElement>(".navbar-side-highlight");
+        if (!highlightElement) return;
+        const highlight: HTMLElement = highlightElement;
+        const targets = island.querySelectorAll<HTMLElement>(
+            ":scope > a.btn-plain, :scope > button.btn-plain, :scope > #search-bar, :scope > astro-island #search-bar, :scope > astro-island #search-switch, :scope > div > #scheme-switch, :scope > astro-island #scheme-switch",
+        );
+        targets.forEach((target) => target.classList.add("navbar-side-highlight-target"));
+
+        let hoveredTarget: HTMLElement | null = null;
+        let lastTarget: HTMLElement | null = null;
+        let initialized = false;
+
+        function moveHighlight(target: HTMLElement | null) {
+            if (!target?.isConnected || target.getClientRects().length === 0) {
+                highlight.style.opacity = "0";
+                lastTarget = null;
+                return;
+            }
+
+            const islandRect = island.getBoundingClientRect();
+            const targetRect = target.getBoundingClientRect();
+            highlight.style.transform = `translate3d(${targetRect.left - islandRect.left}px, ${targetRect.top - islandRect.top}px, 0)`;
+            highlight.style.width = `${targetRect.width}px`;
+            highlight.style.height = `${targetRect.height}px`;
+            highlight.style.opacity = "1";
+
+            const changed = target !== lastTarget;
+            lastTarget = target;
+
+            if (!initialized) {
+                initialized = true;
+                requestAnimationFrame(() => highlight.dataset.ready = "true");
+            } else if (changed) {
+                pulseNavbarHighlight(highlight);
+            }
+        }
+
+        function getTarget(element: EventTarget | null) {
+            if (!(element instanceof Element)) return null;
+            const target = element.closest<HTMLElement>(".navbar-side-highlight-target");
+            return target && island.contains(target) ? target : null;
+        }
+
+        island.addEventListener("pointerover", (event) => {
+            const target = getTarget(event.target);
+            if (target && target !== hoveredTarget) {
+                hoveredTarget = target;
+                moveHighlight(target);
+            }
+        });
+        island.addEventListener("pointerleave", () => {
+            hoveredTarget = null;
+            moveHighlight(null);
+        });
+        island.addEventListener("focusin", (event) => {
+            const target = getTarget(event.target);
+            if (target) {
+                hoveredTarget = target;
+                moveHighlight(target);
+            }
+        });
+        island.addEventListener("focusout", (event) => {
+            if (event.relatedTarget instanceof Node && island.contains(event.relatedTarget)) return;
+            hoveredTarget = null;
+            moveHighlight(null);
+        });
+        window.addEventListener("resize", () => moveHighlight(hoveredTarget));
+
+        island.dataset.highlightInitialized = "true";
+    });
+}
+
+initNavbarSideHighlights();
+
+// 下拉菜单液态展开的起点：以触发器中心作为面板鼓胀的原点
+function initNavbarDropdownOrigins() {
+    const menuIsland = document.querySelector<HTMLElement>(".navbar-menu-island");
+    if (!menuIsland) return;
+
+    const updateOrigin = (container: HTMLElement) => {
+        const trigger = container.querySelector<HTMLElement>(":scope > .dropdown-trigger, :scope > .btn-plain");
+        if (!trigger) return;
+        const originX = trigger.offsetLeft + trigger.offsetWidth / 2;
+        container.style.setProperty("--dd-origin-x", `${originX}px`);
+    };
+
+    const updateAll = () => {
+        menuIsland.querySelectorAll<HTMLElement>(".dropdown-container").forEach((container) => {
+            if (container.querySelector(".dropdown-menu")) updateOrigin(container);
+        });
+    };
+
+    if (menuIsland.dataset.ddOriginBound !== "true") {
+        menuIsland.dataset.ddOriginBound = "true";
+        const onEnter = (event: Event) => {
+            if (!(event.target instanceof Element)) return;
+            const container = event.target.closest<HTMLElement>(".dropdown-container");
+            if (container && container.querySelector(".dropdown-menu")) updateOrigin(container);
+        };
+        menuIsland.addEventListener("pointerenter", onEnter, true);
+        menuIsland.addEventListener("focusin", onEnter, true);
+        window.addEventListener("resize", updateAll);
+    }
+    updateAll();
+}
+
+initNavbarDropdownOrigins();
+document.addEventListener("astro:page-load", initNavbarDropdownOrigins);
+document.fonts?.ready.then(initNavbarDropdownOrigins);
 
 // 为semifull模式添加滚动检测逻辑
 function initSemifullScrollDetection() {

@@ -159,6 +159,14 @@ export const backgroundWallpaper: BackgroundWallpaperConfig = {
 			// 渐变高度
 			height: "10%",
 		},
+		// 冒泡动画：底部一条液面，气泡从里面冒出来再缩没，离开时和液面拉丝粘连
+		// 设置面板「壁纸」里有开关，可实时启停（localStorage: bubbleEnabled）
+		bubbles: {
+			// 默认是否开启；访客在设置面板里手动关掉后，以自己的选择为准
+			enable: true,
+			// 气泡数量。每个都是一个独立动画 + 参与滤镜融合，不宜太多
+			count: 24,
+		},
 		// 壁纸轮播配置，横幅壁纸和全屏壁纸共享，仅在配置多张图片时生效
 		// carousel: {
 		// 	// 是否启用壁纸轮播；关闭时保持每次刷新随机显示一张

@@ -8,6 +8,14 @@ export type OverlaySwitchable =
 			cardOpacity?: boolean; // 卡片透明度调节开关
 	  };
 
+export type LiquidGlassSwitchable =
+	| boolean
+	| {
+			blur?: boolean; // 玻璃模糊度滑块开关
+			distortion?: boolean; // 折射强度滑块开关
+			wave?: boolean; // 波纹密度滑块开关
+	  };
+
 export type DisplaySettingsConfig = {
 	// ── 总开关 (Master switch) ────────────────────────────
 
@@ -40,6 +48,12 @@ export type DisplaySettingsConfig = {
 	// 水波纹动画开关
 	wavesSwitchable: boolean;
 
+	// 壁纸液体气泡开关
+	bubblesSwitchable: boolean;
+
+	// 云海动态背景（Vanta clouds2）开关
+	vantaSwitchable: boolean;
+
 	// 渐变过渡效果开关
 	gradientSwitchable: boolean;
 
@@ -52,6 +66,10 @@ export type DisplaySettingsConfig = {
 	// 全屏透明模式参数调节开关
 	// 设为 false 关闭所有滑块，或用对象形式单独控制每个滑块
 	overlaySwitchable: OverlaySwitchable;
+
+	// 液态玻璃参数调节开关（导航栏/面板/首页标题图标的玻璃材质）
+	// 设为 false 关闭所有滑块，或用对象形式单独控制每个滑块
+	liquidGlassSwitchable: LiquidGlassSwitchable;
 
 	// ── 特效 (Effects) ────────────────────────────────────
 

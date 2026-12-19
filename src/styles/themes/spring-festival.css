@@ -1,0 +1,794 @@
+/* ==========================================================================
+   UI Theme: spring-festival（新春 / 春节）
+   --------------------------------------------------------------------------
+   设计语言：宣纸米白 + 中国红 + 鎏金描边 + 灯笼与印章点缀。
+
+   浅色（宣纸朱砂）：米白纸底、暖白卡片、朱红主色、细金线描边、极浅阴影
+   深色（绛夜鎏金）：绛红墨夜底、深枣红卡片、鎏金主色、朱红点缀
+
+   全部规则收在 html[data-ui-theme="spring-festival"] 作用域内：
+   关闭主题后不会残留任何样式。
+   与明暗模式正交：浅色走宣纸，深色走绛红，都不使用冷灰。
+   ========================================================================== */
+
+/* ── 1. 设计变量：浅色（宣纸 + 朱砂 + 鎏金） ─────────────────────── */
+html[data-ui-theme="spring-festival"] {
+	/* 色板 */
+	--sf-bg: #f8efe2;
+	--sf-paper: #fdf8ee;
+	--sf-paper-soft: #fffcf5;
+	--sf-paper-deep: #f6e8d2;
+	--sf-border: #efdcc0;
+	--sf-border-strong: #e0c39b;
+	--sf-gold: #c9a03c;
+	--sf-gold-soft: #e8c98d;
+	--sf-red: #c8302a;
+	--sf-red-deep: #9c1f1b;
+	--sf-red-soft: #fbe7e1;
+	--sf-ink: #3a2a25;
+	--sf-ink-strong: #2b1c18;
+	--sf-ink-muted: #856b5b;
+	--sf-glow: rgb(200 48 42 / 0.16);
+	--sf-ease: cubic-bezier(0.4, 0, 0.2, 1);
+	--sf-dur: 0.25s;
+
+	/* ── 语义变量映射（覆盖 Firefly 骨架） ── */
+	--radius-large: 18px;
+
+	--primary: #c8302a;
+	--secondary: #c9a03c;
+	--tertiary: #e8a08c;
+
+	--page-bg: #f8efe2;
+	--card-bg: #fdf8ee;
+	--card-bg-transparent: rgb(253 248 238 / var(--card-transparent-opacity, 0.85));
+
+	--deep-text: #33231f;
+	--title-active: #b02620;
+
+	--btn-content: #9a2c24;
+	--btn-regular-bg: #f8ebd8;
+	--btn-regular-bg-hover: #fbe7e1;
+	--btn-regular-bg-active: #f4d9c0;
+	--btn-plain-bg-hover: #f8ebd8;
+	--btn-plain-bg-active: #f3e0c6;
+	--btn-card-bg-hover: #fffcf5;
+	--btn-card-bg-active: #f8ebd8;
+
+	--line-divider: #efdcc0;
+	--line-color: #e5cdaa;
+	--meta-divider: #e0c39b;
+	--content-meta: #7d6455;
+
+	--inline-code-bg: #f6e8d2;
+	--inline-code-color: #a8402f;
+
+	--muted: #f5e9d6;
+	--selection-bg: #f7dca8;
+	--codeblock-bg: #2a1a18;
+	--codeblock-topbar-bg: #3a2724;
+	--license-block-bg: #f6e8d2;
+
+	--link-underline: #f0d4b0;
+	--link-hover: #fbe7e1;
+	--link-active: #f3d9b5;
+
+	--float-panel-bg: #fffaf1;
+
+	--toc-badge-bg: #fbe7e1;
+	--toc-btn-hover: #f8ebd8;
+	--toc-btn-active: #fbe7e1;
+	--toc-indicator-bg: #f8ebd8;
+	--toc-item-active: #c8302a;
+
+	--admonitions-color-tip: #c9a03c;
+	--admonitions-color-note: #5b7fb5;
+	--admonitions-color-important: #a8628f;
+	--admonitions-color-warning: #c07a1e;
+	--admonitions-color-caution: #c8302a;
+
+	--scrollbar-bg: rgb(58 42 37 / 0.28);
+	--scrollbar-bg-hover: rgb(58 42 37 / 0.42);
+	--scrollbar-bg-active: rgb(58 42 37 / 0.55);
+}
+
+/* ── 2. 设计变量：深色（绛夜 + 鎏金） ─────────────────────────────── */
+html[data-ui-theme="spring-festival"].dark {
+	--sf-bg: #160b0c;
+	--sf-paper: #2a1416;
+	--sf-paper-soft: #341a1c;
+	--sf-paper-deep: #210e10;
+	--sf-border: #55292a;
+	--sf-border-strong: #7a3c33;
+	--sf-gold: #e9c37c;
+	--sf-gold-soft: #c9a05c;
+	--sf-red: #e2544a;
+	--sf-red-deep: #b8352d;
+	--sf-red-soft: #43201f;
+	--sf-ink: #f0dcc2;
+	--sf-ink-strong: #fdf0d9;
+	--sf-ink-muted: #c0a48c;
+	--sf-glow: rgb(226 84 74 / 0.24);
+
+	--primary: #e9c37c;
+	--secondary: #c9a05c;
+	--tertiary: #e2544a;
+
+	--page-bg: #160b0c;
+	--card-bg: #2a1416;
+	--card-bg-transparent: rgb(42 20 22 / var(--card-transparent-opacity, 0.85));
+
+	--deep-text: #f0dcc2;
+	--title-active: #f2cf8b;
+
+	--btn-content: #f0d3a2;
+	--btn-regular-bg: #3a1c1e;
+	--btn-regular-bg-hover: #4a2325;
+	--btn-regular-bg-active: #55292a;
+	--btn-plain-bg-hover: #3a1c1e;
+	--btn-plain-bg-active: #2f1618;
+	--btn-card-bg-hover: #341a1c;
+	--btn-card-bg-active: #3f1f21;
+
+	--line-divider: #55292a;
+	--line-color: #61302f;
+	--meta-divider: #7a3c33;
+	--content-meta: #c0a48c;
+
+	--inline-code-bg: #3a1c1e;
+	--inline-code-color: #f0c98a;
+
+	--muted: #2f1618;
+	--selection-bg: #6b2f28;
+	--codeblock-bg: #120809;
+	--codeblock-topbar-bg: #210e10;
+	--license-block-bg: #210e10;
+
+	--link-underline: #6b2f28;
+	--link-hover: #43201f;
+	--link-active: #7a3c33;
+
+	--float-panel-bg: #2a1416;
+
+	--toc-badge-bg: #43201f;
+	--toc-btn-hover: #3a1c1e;
+	--toc-btn-active: #43201f;
+	--toc-indicator-bg: #3a1c1e;
+	--toc-item-active: #e9c37c;
+
+	--admonitions-color-tip: #e9c37c;
+	--admonitions-color-note: #8fb4ea;
+	--admonitions-color-important: #c9a0f5;
+	--admonitions-color-warning: #f0b64a;
+	--admonitions-color-caution: #e87878;
+
+	--scrollbar-bg: rgb(240 220 194 / 0.3);
+	--scrollbar-bg-hover: rgb(240 220 194 / 0.44);
+	--scrollbar-bg-active: rgb(240 220 194 / 0.58);
+}
+
+/* ── 3. 全局基础 ────────────────────────────────────────────────── */
+html[data-ui-theme="spring-festival"] body {
+	color: var(--sf-ink);
+}
+
+/* 选中文字：鎏金底 + 墨字，像盖在宣纸上的金印 */
+html[data-ui-theme="spring-festival"] ::selection {
+	background: #f7dca8;
+	color: #3a2a25;
+}
+
+html[data-ui-theme="spring-festival"].dark ::selection {
+	background: #e9c37c;
+	color: #2a1416;
+}
+
+/* ── 4. 卡片：宣纸底 + 金线描边 + 内描金 ─────────────────────────── */
+/* 背景交给 --card-bg 自然生效（.card-base 本身是 bg-(--card-bg)）。
+   这里刻意不写 background，否则会盖掉自带背景图的卡片。 */
+html[data-ui-theme="spring-festival"] .card-base,
+html[data-ui-theme="spring-festival"] .card-base-transparent {
+	border: 1.5px solid var(--sf-border) !important;
+	border-radius: 18px !important;
+	box-shadow:
+		inset 0 0 0 1px color-mix(in oklch, var(--sf-gold-soft) 45%, transparent),
+		0 6px 20px -16px rgb(90 40 20 / 0.5) !important;
+}
+
+/* .btn-card 没有 bg-(--card-bg)，单独给底色 */
+html[data-ui-theme="spring-festival"] .btn-card {
+	background: var(--sf-paper-soft) !important;
+	border: 1.5px solid var(--sf-border) !important;
+	border-radius: 12px !important;
+	box-shadow: none !important;
+}
+
+/* 卡片可交互时轻微抬起 + 朱红暖光 */
+html[data-ui-theme="spring-festival"] .card-base.hover\:shadow-md:hover {
+	transform: translateY(-2px);
+	border-color: var(--sf-border-strong) !important;
+	box-shadow:
+		inset 0 0 0 1px color-mix(in oklch, var(--sf-gold-soft) 55%, transparent),
+		0 10px 26px -18px var(--sf-glow) !important;
+}
+
+/* ── 5. 按钮：宣纸胶囊 + 金线 + 朱红字 ───────────────────────────── */
+html[data-ui-theme="spring-festival"] .btn-regular {
+	border: 1.5px solid var(--sf-border-strong) !important;
+	border-radius: 10px !important;
+	background: var(--sf-paper-soft) !important;
+	color: var(--sf-red-deep) !important;
+	font-weight: 700;
+	box-shadow: 0 2px 0 color-mix(in oklch, var(--sf-border-strong) 80%, transparent);
+	transition:
+		transform var(--sf-dur) var(--sf-ease),
+		box-shadow var(--sf-dur) var(--sf-ease),
+		background-color 0.15s var(--sf-ease),
+		border-color 0.15s var(--sf-ease);
+}
+
+html[data-ui-theme="spring-festival"] .btn-regular:hover {
+	transform: translateY(-1px);
+	background: var(--sf-red-soft) !important;
+	border-color: color-mix(in oklch, var(--sf-red) 45%, var(--sf-border-strong)) !important;
+	color: var(--sf-red) !important;
+	box-shadow: 0 3px 0 color-mix(in oklch, var(--sf-border-strong) 80%, transparent);
+}
+
+html[data-ui-theme="spring-festival"] .btn-regular:active {
+	transform: translateY(1px);
+	box-shadow: 0 1px 0 color-mix(in oklch, var(--sf-border-strong) 80%, transparent);
+}
+
+html[data-ui-theme="spring-festival"].dark .btn-regular {
+	box-shadow: 0 2px 0 rgb(0 0 0 / 0.45);
+}
+
+html[data-ui-theme="spring-festival"].dark .btn-regular:hover {
+	background: var(--sf-red-soft) !important;
+	color: var(--sf-gold) !important;
+	box-shadow: 0 3px 0 rgb(0 0 0 / 0.45);
+}
+
+/* 普通按钮 / 图标按钮：hover 泛朱红 */
+html[data-ui-theme="spring-festival"] .btn-plain {
+	border-radius: 10px !important;
+	transition:
+		background-color 0.15s var(--sf-ease),
+		color 0.15s var(--sf-ease);
+}
+
+html[data-ui-theme="spring-festival"] .btn-plain:hover {
+	background: var(--sf-red-soft) !important;
+	color: var(--sf-red) !important;
+}
+
+html[data-ui-theme="spring-festival"].dark .btn-plain:hover {
+	color: var(--sf-gold) !important;
+}
+
+/* ── 6. 标签 chip：金线小圆牌 ───────────────────────────────────── */
+html[data-ui-theme="spring-festival"] .tag-item {
+	border: 1.2px solid var(--sf-border-strong);
+	background: var(--sf-paper-soft) !important;
+	color: var(--sf-ink) !important;
+	font-weight: 600;
+	box-shadow: 0 1.5px 0 color-mix(in oklch, var(--sf-border-strong) 60%, transparent);
+	transition:
+		transform var(--sf-dur) var(--sf-ease),
+		box-shadow var(--sf-dur) var(--sf-ease),
+		background-color 0.15s var(--sf-ease);
+}
+
+html[data-ui-theme="spring-festival"] .tag-item:hover {
+	transform: translateY(-1px);
+	background: var(--sf-red-soft) !important;
+	border-color: color-mix(in oklch, var(--sf-red) 50%, var(--sf-border-strong));
+	color: var(--sf-red-deep) !important;
+	box-shadow: 0 2.5px 0 color-mix(in oklch, var(--sf-border-strong) 60%, transparent);
+}
+
+html[data-ui-theme="spring-festival"].dark .tag-item:hover {
+	color: var(--sf-gold) !important;
+}
+
+html[data-ui-theme="spring-festival"] .tag-item:active {
+	transform: translateY(1px);
+	box-shadow: none;
+}
+
+/* ── 7. 浮层面板（设置 / 音乐 / 搜索 / 下拉） ───────────────────── */
+html[data-ui-theme="spring-festival"] .float-panel {
+	background: var(--sf-paper) !important;
+	border: 1.5px solid var(--sf-border-strong) !important;
+	border-radius: 18px !important;
+	box-shadow:
+		inset 0 0 0 1px color-mix(in oklch, var(--sf-gold-soft) 40%, transparent),
+		0 18px 40px -22px rgb(70 30 15 / 0.55) !important;
+}
+
+/* ── 8. 回到顶部：朱红印章按钮 ──────────────────────────────────── */
+html[data-ui-theme="spring-festival"] #back-to-top-btn {
+	border: 1.5px solid var(--sf-gold-soft) !important;
+	border-radius: 50px !important;
+	background: linear-gradient(180deg, #d8433a, #a8231c) !important;
+	color: #fff8ea !important;
+	box-shadow:
+		0 0 0 1.5px rgb(255 248 234 / 0.35) inset,
+		0 8px 20px -10px rgb(168 35 28 / 0.75);
+	transition:
+		transform var(--sf-dur) var(--sf-ease),
+		box-shadow var(--sf-dur) var(--sf-ease);
+}
+
+html[data-ui-theme="spring-festival"] #back-to-top-btn:hover {
+	transform: translateY(-2px);
+	box-shadow:
+		0 0 0 1.5px rgb(255 248 234 / 0.5) inset,
+		0 12px 24px -10px rgb(168 35 28 / 0.85);
+}
+
+html[data-ui-theme="spring-festival"].dark #back-to-top-btn {
+	background: linear-gradient(180deg, #b8352d, #7d1c17) !important;
+	color: #fdf0d9 !important;
+}
+
+/* ── 9. 分页：金线圆牌，当前页朱红 ──────────────────────────────── */
+html[data-ui-theme="spring-festival"] .pagination-wrapper .btn-card {
+	border: 1.5px solid var(--sf-border-strong) !important;
+	border-radius: 12px !important;
+	background: var(--sf-paper-soft) !important;
+	color: var(--sf-red) !important;
+	box-shadow: 0 2px 0 color-mix(in oklch, var(--sf-border-strong) 60%, transparent);
+	transition:
+		transform var(--sf-dur) var(--sf-ease),
+		box-shadow var(--sf-dur) var(--sf-ease),
+		background-color 0.15s var(--sf-ease);
+}
+
+html[data-ui-theme="spring-festival"] .pagination-wrapper .btn-card:hover {
+	transform: translateY(-1px);
+	background: var(--sf-red-soft) !important;
+	box-shadow: 0 3px 0 color-mix(in oklch, var(--sf-border-strong) 60%, transparent);
+}
+
+html[data-ui-theme="spring-festival"] .pagination-wrapper .btn-card:active {
+	transform: translateY(1px);
+	box-shadow: none;
+}
+
+/* 当前页：实心朱红 + 米白字 */
+html[data-ui-theme="spring-festival"] .pagination-wrapper .btn-card.text-white,
+html[data-ui-theme="spring-festival"] .pagination-wrapper .btn-card.bg-\(--primary\) {
+	background: linear-gradient(180deg, #d8433a, #b02a22) !important;
+	border-color: var(--sf-red-deep) !important;
+	color: #fff8ea !important;
+}
+
+/* ── 10. 文章卡片：hover 抬升 + 朱红暖光 ─────────────────────────── */
+html[data-ui-theme="spring-festival"] .post-card-item .card-base:hover,
+html[data-ui-theme="spring-festival"] .post-card-item:hover .card-base {
+	transform: translateY(-2px);
+	border-color: var(--sf-border-strong) !important;
+	box-shadow:
+		inset 0 0 0 1px color-mix(in oklch, var(--sf-gold-soft) 60%, transparent),
+		0 14px 30px -20px var(--sf-glow) !important;
+}
+
+/* 文章标题 hover：朱红（暗色下鎏金） */
+html[data-ui-theme="spring-festival"] .post-card-item:hover .post-card-title {
+	color: var(--sf-red);
+}
+
+html[data-ui-theme="spring-festival"].dark .post-card-item:hover .post-card-title {
+	color: var(--sf-gold);
+}
+
+/* ── 11. 页脚：金线分隔 + 悬挂灯笼 ─────────────────────────────── */
+html[data-ui-theme="spring-festival"] .site-footer {
+	position: relative;
+	color: var(--sf-ink-muted);
+}
+
+html[data-ui-theme="spring-festival"] .site-footer .border-t {
+	border-top-color: color-mix(in oklch, var(--sf-gold-soft) 70%, var(--sf-border)) !important;
+}
+
+/* 一对灯笼（纯 CSS，装饰性，不占布局、不吃指针事件） */
+html[data-ui-theme="spring-festival"] .site-footer::before,
+html[data-ui-theme="spring-festival"] .site-footer::after {
+	content: "";
+	position: absolute;
+	top: -0.75rem;
+	width: 2.1rem;
+	height: 4.15rem;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 66'%3E%3Crect x='16' y='0' width='2' height='11' fill='%23c9a05c'/%3E%3Crect x='10' y='10' width='14' height='4' rx='1.6' fill='%23e9c37c'/%3E%3Cellipse cx='17' cy='30' rx='15' ry='16' fill='%23cf3a30'/%3E%3Cellipse cx='17' cy='30' rx='15' ry='16' fill='none' stroke='%23e9c37c' stroke-width='1.3'/%3E%3Cpath d='M17 14v32M9 18c-3 8-3 16 0 24M25 18c3 8 3 16 0 24' stroke='%23f0b45c' stroke-width='.9' fill='none' opacity='.65'/%3E%3Crect x='10' y='45' width='14' height='4' rx='1.6' fill='%23e9c37c'/%3E%3Cpath d='M17 49v7' stroke='%23e9c37c' stroke-width='1.6'/%3E%3Cpath d='M13.5 56l3.5 10 3.5-10z' fill='%23e9c37c'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+	pointer-events: none;
+	opacity: 0.92;
+	transform-origin: 50% 0;
+	animation: sf-lantern-sway 5.5s ease-in-out infinite;
+}
+
+html[data-ui-theme="spring-festival"] .site-footer::before {
+	left: 6%;
+}
+
+html[data-ui-theme="spring-festival"] .site-footer::after {
+	right: 6%;
+	animation-delay: -2.75s;
+}
+
+@keyframes sf-lantern-sway {
+	0%,
+	100% {
+		transform: rotate(-2.6deg);
+	}
+	50% {
+		transform: rotate(2.6deg);
+	}
+}
+
+/* 窄屏空间不足，收掉装饰 */
+@media (max-width: 1023px) {
+	html[data-ui-theme="spring-festival"] .site-footer::before,
+	html[data-ui-theme="spring-festival"] .site-footer::after {
+		display: none;
+	}
+}
+
+/* ── 12. 输入框 / 搜索：金线描边，聚焦泛金 ─────────────────────── */
+/* 只处理文本类输入；checkbox / radio / range 保持原生外观 */
+html[data-ui-theme="spring-festival"] input[type="text"],
+html[data-ui-theme="spring-festival"] input[type="search"],
+html[data-ui-theme="spring-festival"] input[type="email"],
+html[data-ui-theme="spring-festival"] input[type="url"],
+html[data-ui-theme="spring-festival"] textarea,
+html[data-ui-theme="spring-festival"] select {
+	border-radius: 10px;
+	border: 1.5px solid var(--sf-border);
+	background: var(--sf-paper-soft);
+	color: var(--sf-ink-strong);
+}
+
+html[data-ui-theme="spring-festival"] input[type="text"]:focus,
+html[data-ui-theme="spring-festival"] input[type="search"]:focus,
+html[data-ui-theme="spring-festival"] input[type="email"]:focus,
+html[data-ui-theme="spring-festival"] input[type="url"]:focus,
+html[data-ui-theme="spring-festival"] textarea:focus,
+html[data-ui-theme="spring-festival"] select:focus {
+	outline: none;
+	border-color: var(--sf-gold);
+	box-shadow: 0 0 0 3px color-mix(in oklch, var(--sf-gold) 28%, transparent);
+}
+
+/* 导航栏搜索框：外形由外层 #search-bar 承担，内部 input 必须透明无边框 */
+html[data-ui-theme="spring-festival"] #search-bar input,
+html[data-ui-theme="spring-festival"] #search-bar-inside input {
+	border: none !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	box-shadow: none !important;
+}
+
+html[data-ui-theme="spring-festival"] #search-bar input:focus,
+html[data-ui-theme="spring-festival"] #search-bar-inside input:focus {
+	outline: none !important;
+	border: none !important;
+	box-shadow: none !important;
+}
+
+/* ── 13. 代码块与表格：暖色圆角 ────────────────────────────────── */
+/* 浅色模式仍用浅底（深底会让 shiki 浅色 token 不可读），只把底色调暖。 */
+html[data-ui-theme="spring-festival"] .expressive-code {
+	--ec-codeBg: #fdf8ee;
+	--ec-codeFg: #3a2a25;
+	--ec-brdCol: #efdcc0;
+	--ec-brdRad: 14px;
+	--ec-gtrFg: #a8917c;
+	--ec-codeSelBg: #f7dca8;
+}
+
+html[data-ui-theme="spring-festival"].dark .expressive-code {
+	--ec-codeBg: #1c0f10;
+	--ec-codeFg: #f0dcc2;
+	--ec-brdCol: #55292a;
+	--ec-gtrFg: #a89078;
+	--ec-codeSelBg: #6b2f28;
+}
+
+html[data-ui-theme="spring-festival"] .expressive-code .frame,
+html[data-ui-theme="spring-festival"] .expressive-code pre {
+	border-radius: 14px;
+}
+
+html[data-ui-theme="spring-festival"] .markdown-content table {
+	border-radius: 14px;
+	overflow: hidden;
+	border: 1.5px solid var(--sf-border-strong);
+}
+
+html[data-ui-theme="spring-festival"] .markdown-content thead {
+	background: var(--sf-paper-deep);
+	color: var(--sf-ink-strong);
+}
+
+html[data-ui-theme="spring-festival"] .markdown-content tbody tr:nth-child(even) {
+	background: var(--sf-paper-soft);
+}
+
+/* ── 14. 文章分布热力图：冷色阶 → 朱红金阶 ─────────────────────── */
+/* GitHub 贡献图保留经典绿色（那是 GitHub 的语义色阶，改了会误读） */
+html[data-ui-theme="spring-festival"] .post-cell.level-0 {
+	background: var(--sf-paper-deep);
+}
+html[data-ui-theme="spring-festival"] .post-cell.level-1 {
+	background: #f7d9c9;
+}
+html[data-ui-theme="spring-festival"] .post-cell.level-2 {
+	background: #f0b39f;
+}
+html[data-ui-theme="spring-festival"] .post-cell.level-3 {
+	background: #dd6b56;
+}
+html[data-ui-theme="spring-festival"] .post-cell.level-4 {
+	background: #b8302a;
+}
+
+html[data-ui-theme="spring-festival"].dark .post-cell.level-0 {
+	background: #210e10;
+}
+html[data-ui-theme="spring-festival"].dark .post-cell.level-1 {
+	background: #43201f;
+}
+html[data-ui-theme="spring-festival"].dark .post-cell.level-2 {
+	background: #7a3c33;
+}
+html[data-ui-theme="spring-festival"].dark .post-cell.level-3 {
+	background: #b8352d;
+}
+html[data-ui-theme="spring-festival"].dark .post-cell.level-4 {
+	background: #e2544a;
+}
+
+/* ── 15. 导航栏：实心宣纸岛 + 金线（不用毛玻璃） ────────────────── */
+html[data-ui-theme="spring-festival"] .navbar-island {
+	--navbar-island-bg: var(--sf-paper);
+	--navbar-island-ring: color-mix(in oklch, var(--sf-gold-soft) 78%, transparent);
+	box-shadow:
+		inset 0 0 0 1.5px var(--navbar-island-ring),
+		0 2px 10px rgb(90 40 20 / 0.14);
+}
+
+html[data-ui-theme="spring-festival"].dark .navbar-island {
+	--navbar-island-bg: var(--sf-paper);
+	box-shadow:
+		inset 0 0 0 1.5px var(--navbar-island-ring),
+		0 2px 12px rgb(0 0 0 / 0.5);
+}
+
+/* 菜单选中态：朱红浅底 + 金线（原来是白卡 42% 的浅灰药丸） */
+html[data-ui-theme="spring-festival"] .navbar-menu-highlight,
+html[data-ui-theme="spring-festival"] .navbar-side-highlight,
+html[data-ui-theme="spring-festival"] .navbar-menu-island .navbar-dropdown-highlight,
+html[data-ui-theme="spring-festival"] #theme-mode-panel .navbar-dropdown-highlight {
+	background: var(--sf-red-soft);
+	box-shadow: inset 0 0 0 1.5px color-mix(in oklch, var(--sf-gold) 42%, transparent);
+}
+
+/* 选中项与当前主题项：朱红文字 + 加粗 */
+html[data-ui-theme="spring-festival"] .dropdown-item[data-nav-active],
+html[data-ui-theme="spring-festival"] .navbar-theme-mode-item.current-theme-btn {
+	color: var(--sf-red) !important;
+	font-weight: 700;
+}
+
+html[data-ui-theme="spring-festival"].dark .dropdown-item[data-nav-active],
+html[data-ui-theme="spring-festival"].dark .navbar-theme-mode-item.current-theme-btn {
+	color: var(--sf-gold) !important;
+}
+
+/* 导航栏 hover：不要矩形底色，只让文字/图标变色 */
+html[data-ui-theme="spring-festival"] .navbar-island .btn-plain:hover,
+html[data-ui-theme="spring-festival"] .navbar-island .btn-plain:active,
+html[data-ui-theme="spring-festival"] .navbar-menu-island .navbar-dropdown-content .btn-plain:hover,
+html[data-ui-theme="spring-festival"] .navbar-island #theme-mode-panel .navbar-theme-mode-item:hover {
+	background: transparent !important;
+	box-shadow: none !important;
+	color: var(--sf-red) !important;
+}
+
+html[data-ui-theme="spring-festival"].dark .navbar-island .btn-plain:hover,
+html[data-ui-theme="spring-festival"].dark .navbar-island .btn-plain:active,
+html[data-ui-theme="spring-festival"].dark .navbar-menu-island .navbar-dropdown-content .btn-plain:hover,
+html[data-ui-theme="spring-festival"].dark .navbar-island #theme-mode-panel .navbar-theme-mode-item:hover {
+	color: var(--sf-gold) !important;
+}
+
+/* 展开动画的伪元素底色同样关掉，避免 hover 时仍显出一块矩形 */
+html[data-ui-theme="spring-festival"] .navbar-island .btn-plain:not(.scale-animation)::before {
+	content: none !important;
+}
+
+/* 搜索框浮起态：实心宣纸底 + 金线 */
+html[data-ui-theme="spring-festival"] .navbar-island #search-bar:hover,
+html[data-ui-theme="spring-festival"] .navbar-island #search-bar:focus-within {
+	background: var(--sf-paper-soft);
+	box-shadow: inset 0 0 0 1.5px color-mix(in oklch, var(--sf-gold) 50%, transparent);
+}
+
+/* 玻璃高光与发丝线调暖，避免宣纸上泛灰 */
+html[data-ui-theme="spring-festival"] {
+	--navbar-glass-highlight: rgb(255 250 240 / 0.72);
+	--navbar-glass-hairline: rgb(255 248 236 / 0.85);
+	--navbar-glass-shine: rgb(255 246 230 / 0.85);
+}
+
+/* ── 16. 侧栏小部件标题：朱红印章竖条 + 墨字 ───────────────────── */
+html[data-ui-theme="spring-festival"] .widget-title {
+	color: var(--sf-ink-strong);
+	letter-spacing: 0.01em;
+}
+
+html[data-ui-theme="spring-festival"] .widget-title::before {
+	background: linear-gradient(180deg, #d8433a, #a8231c) !important;
+	border-radius: 3px !important;
+	box-shadow: 0 0 0 1.5px color-mix(in oklch, var(--sf-gold) 65%, transparent);
+}
+
+/* 年度进度舞台：默认取 --primary 8% 混底色，在部分配色缓存残留时可能偏冷；
+   这里直接钉成朱红浅底（暗色为绛红），保证与整套主题同调。 */
+html[data-ui-theme="spring-festival"] .year-progress-widget__stage {
+	background: var(--sf-red-soft);
+}
+
+/* ── 17. 横幅文字：加一层鎏金柔光，红底照片上更立体 ─────────────── */
+html[data-ui-theme="spring-festival"] .banner-title {
+	text-shadow:
+		0 4px 24px rgba(0, 0, 0, 0.6),
+		0 0 42px color-mix(in oklch, var(--sf-gold-soft) 32%, transparent);
+}
+
+/* ── 18. 评论区（Waline） ───────────────────────────────────────── */
+html[data-ui-theme="spring-festival"] #waline {
+	--waline-color: var(--sf-ink);
+	--waline-bg-color: var(--sf-paper);
+	--waline-bg-color-light: var(--sf-paper-soft);
+	--waline-bg-color-hover: var(--sf-paper-deep);
+	--waline-border-color: var(--sf-border);
+	--waline-border: 1.5px solid var(--sf-border);
+	--waline-light-grey: var(--sf-ink-muted);
+	--waline-dark-grey: var(--sf-ink-muted);
+	--waline-info-color: var(--sf-ink-muted);
+	--waline-info-bg-color: var(--sf-paper-deep);
+	--waline-theme-color: var(--sf-red);
+	--waline-active-color: var(--sf-gold);
+	--waline-badge-color: var(--sf-red);
+	--waline-disable-bg-color: var(--sf-paper-deep);
+	--waline-disable-color: var(--sf-ink-muted);
+	--waline-code-bg-color: #2a1a18;
+	--waline-bq-color: var(--sf-paper-deep);
+	--waline-avatar-radius: 8px;
+	--waline-box-shadow: none;
+}
+
+html[data-ui-theme="spring-festival"] #waline .wl-header input,
+html[data-ui-theme="spring-festival"] #waline .wl-input {
+	padding-inline: 0.9rem;
+	border-radius: 10px;
+	border: 1.5px solid var(--sf-border);
+	background: var(--sf-paper-soft);
+}
+
+html[data-ui-theme="spring-festival"] #waline .wl-editor {
+	border-radius: 14px;
+	border: 1.5px solid var(--sf-border);
+	background: var(--sf-paper-soft);
+}
+
+/* 聚焦：金线描边（与站内输入框一致，不用冷蓝） */
+html[data-ui-theme="spring-festival"] #waline .wl-editor:focus,
+html[data-ui-theme="spring-festival"] #waline .wl-input:focus,
+html[data-ui-theme="spring-festival"] #waline .wl-header input:focus {
+	background: var(--sf-paper-soft);
+	border-color: var(--sf-gold);
+	box-shadow: 0 0 0 3px color-mix(in oklch, var(--sf-gold) 25%, transparent);
+	outline: none;
+}
+
+html[data-ui-theme="spring-festival"] #waline .wl-btn {
+	border-radius: 10px;
+	font-weight: 700;
+}
+
+html[data-ui-theme="spring-festival"] #waline .wl-btn.primary {
+	color: #fff8ea;
+	background: linear-gradient(180deg, #d8433a, #b02a22);
+	border: 1.5px solid var(--sf-red-deep);
+	box-shadow: 0 2px 0 rgb(120 24 20 / 0.35);
+	transition:
+		transform var(--sf-dur) var(--sf-ease),
+		box-shadow var(--sf-dur) var(--sf-ease);
+}
+
+html[data-ui-theme="spring-festival"] #waline .wl-btn.primary:hover {
+	transform: translateY(-1px);
+	box-shadow: 0 3px 0 rgb(120 24 20 / 0.35);
+}
+
+html[data-ui-theme="spring-festival"] #waline .wl-btn.primary:active {
+	transform: translateY(1px);
+	box-shadow: none;
+}
+
+html[data-ui-theme="spring-festival"] #waline .wl-btn:not(.primary) {
+	border: 1.5px solid var(--sf-border-strong);
+	background: var(--sf-paper-soft);
+	color: var(--sf-ink);
+}
+
+html[data-ui-theme="spring-festival"] #waline .wl-btn:not(.primary):hover {
+	color: var(--sf-red);
+	border-color: var(--sf-gold);
+	background: var(--sf-red-soft);
+}
+
+html[data-ui-theme="spring-festival"] #waline .wl-card {
+	border-radius: 14px;
+	border-bottom: 1.5px solid var(--sf-border);
+}
+
+html[data-ui-theme="spring-festival"] #waline .wl-panel {
+	border-radius: 18px;
+	border: 1.5px solid var(--sf-border-strong);
+	background: var(--sf-paper);
+}
+
+html[data-ui-theme="spring-festival"] #waline .wl-header {
+	border-bottom: 1.5px solid var(--sf-border);
+}
+
+/* ── 19. 统计页 hero：白色渐变遮罩 → 宣纸 / 绛红渐变（背景图保留） ── */
+/* 渐变不透明度整体后移，让左侧 2/3 基本是宣纸，只在右侧露出插画。 */
+html[data-ui-theme="spring-festival"] .analytics-hero {
+	--analytics-blue: var(--sf-red);
+	background:
+		linear-gradient(
+			90deg,
+			rgb(253 248 238 / 98%) 0%,
+			rgb(253 248 238 / 94%) 42%,
+			rgb(253 248 238 / 62%) 72%,
+			rgb(253 248 238 / 16%) 100%
+		),
+		url("/assets/images/analytics/analytics-hero.webp") center right / cover
+			no-repeat !important;
+	border-color: var(--sf-border) !important;
+	box-shadow: none !important;
+}
+
+html[data-ui-theme="spring-festival"].dark .analytics-hero {
+	background:
+		linear-gradient(
+			90deg,
+			rgb(42 20 22 / 96%) 0%,
+			rgb(42 20 22 / 90%) 42%,
+			rgb(42 20 22 / 56%) 72%,
+			rgb(42 20 22 / 18%) 100%
+		),
+		url("/assets/images/analytics/analytics-hero.webp") center right / cover
+			no-repeat !important;
+}
+
+/* ── 20. 减少动效偏好 ────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+	html[data-ui-theme="spring-festival"] .btn-regular,
+	html[data-ui-theme="spring-festival"] .tag-item,
+	html[data-ui-theme="spring-festival"] .card-base {
+		transition: none;
+	}
+
+	html[data-ui-theme="spring-festival"] .site-footer::before,
+	html[data-ui-theme="spring-festival"] .site-footer::after {
+		animation: none;
+	}
+}

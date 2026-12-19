@@ -69,10 +69,10 @@ export const sponsorConfig: SponsorConfig = {
 
 		// 示例：匿名打赏者
 		{
-			name: "匿名用户",
-			// avatar: "",
-			amount: "¥20",
-			date: "2025-10-01",
+			name: "发发发",
+			avatar: "https://resource-ai.helplook.net/docker_production/qkknm3s7/article/xik3H9Oz/feeb8a90a06671a0735a6f45ad8792d7.jpg",
+			amount: "¥6",
+			date: "2026-12-19",
 		},
 	],
 };

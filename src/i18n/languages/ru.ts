@@ -125,7 +125,7 @@ export const ru: Translation = {
 	[Key.noData]: "Нет данных",
 
 	[Key.themeColor]: "Цвет темы",
-
+	[Key.uiTheme]: "Тема интерфейса",
 	[Key.lightMode]: "Светлая",
 	[Key.darkMode]: "Тёмная",
 	[Key.systemMode]: "Система",
@@ -406,6 +406,8 @@ export const ru: Translation = {
 	[Key.wallpaperCarousel]: "Карусель обоев",
 	[Key.wavesAnimation]: "Анимация волн",
 	[Key.gradientTransition]: "Градиентный переход",
+	[Key.bubbleEffect]: "Анимация пузырьков",
+	[Key.vantaBackground]: "Облачный фон",
 	[Key.sakuraEffect]: "Эффект сакуры",
 	[Key.effectsSettings]: "Настройки эффектов",
 	[Key.overlaySettings]: "Настройки прозрачности",
@@ -413,6 +415,10 @@ export const ru: Translation = {
 	[Key.overlayBlur]: "Размытие фона",
 	[Key.overlayCardOpacity]: "Прозрачность карточек",
 
+	[Key.liquidGlassSettings]: "Жидкое стекло",
+	[Key.glassBlur]: "Размытие стекла",
+	[Key.glassDistortion]: "Сила преломления",
+	[Key.glassWaveDensity]: "Плотность волн",
 	// Вкладки панели настроек
 	[Key.settingsTabAppearance]: "Оформление",
 	[Key.settingsTabWallpaper]: "Обои",
@@ -423,6 +429,32 @@ export const ru: Translation = {
 	[Key.cardBorder]: "Рамка и тень карточек",
 	[Key.cardFollowTheme]: "Карточки跟随主题色",
 
+
+	// 配色风格（Color Style / Color Spec）
+	[Key.colorStyle]: "Стиль цвета",
+	[Key.colorStyleTonalSpot]: "Тональный",
+	[Key.colorStyleVibrant]: "Яркий",
+	[Key.colorStyleContent]: "Контентный",
+	[Key.colorStyleExpressive]: "Экспрессивный",
+	[Key.colorStyleRainbow]: "Радужный",
+	[Key.colorStyleFruitSalad]: "Фруктовый салат",
+	[Key.colorStyleMonochrome]: "Монохромный",
+	[Key.colorStyleNeutral]: "Нейтральный",
+	[Key.colorStyleFidelity]: "Точный",
+	[Key.colorSpec]: "Спецификация цвета",
+	[Key.colorSpec2021]: "2021",
+	[Key.colorSpec2025]: "2025",
+
+	// 背景纹理（Background Texture）
+	[Key.backgroundTexture]: "Фоновая текстура",
+	[Key.textureOpacity]: "Прозрачность текстуры",
+	[Key.texturePresetNone]: "Нет",
+	[Key.texturePresetStarlight]: "Звёздный свет",
+	[Key.texturePresetCyberDots]: "Кибер-точки",
+	[Key.texturePresetTopography]: "Топография",
+	[Key.texturePresetGeometric]: "Геометрия",
+	[Key.texturePresetSakura]: "Сакура",
+	[Key.texturePresetFu]: "Узор «фу»",
 	// Метки доступности навигации
 	[Key.displaySettings]: "Настройки отображения",
 	[Key.navMenu]: "Меню навигации",

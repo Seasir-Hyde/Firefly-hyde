@@ -1,0 +1,695 @@
+/* ==========================================================================
+   UI Theme: animal-island
+   --------------------------------------------------------------------------
+   设计语言来源：animal-island-ui（https://github.com/guokaigdg/animal-island-ui）
+   羊皮纸底 / 大地棕墨字 / 薄荷青强调 / 药丸形控件 / 主按钮 3D 堆叠阴影 /
+   丝带横幅标题 / 0.25s cubic-bezier(.4,0,.2,1) 动效
+
+   全部规则收在 html[data-ui-theme="animal-island"] 作用域内：
+   关闭主题后不会残留任何样式。
+   与明暗模式正交：浅色用羊皮纸，深色用深暖棕（不使用纯黑或冷灰）。
+   ========================================================================== */
+
+/* ── 1. 设计变量：浅色（羊皮纸 + 大地棕） ─────────────────────────── */
+html[data-ui-theme="animal-island"] {
+	/* 色板 */
+	--ai-paper: #f7f3df;
+	--ai-paper-soft: #fbf8ee;
+	--ai-paper-deep: #f2ecd9;
+	--ai-border: #e8dcc8;
+	--ai-border-strong: #d9c9a8;
+	--ai-ink: #5c4a33;
+	--ai-ink-strong: #4a3823;
+	--ai-ink-muted: #8a7b66;
+	--ai-accent: #19c8b9;
+	--ai-accent-hover: #3dd4c6;
+	--ai-accent-ink: #0b7d74;
+	--ai-accent-bg: #e6f9f6;
+	--ai-3d: #bdaea0;
+	--ai-3d-soft: #d4c9b4;
+	--ai-yellow-top: #ffe08a;
+	--ai-yellow: #f7cd67;
+	--ai-yellow-border: #e0b800;
+	--ai-ease: cubic-bezier(0.4, 0, 0.2, 1);
+	--ai-dur: 0.25s;
+	--ai-dur-fast: 0.15s;
+	/* 丝带：亮面 / 尾巴 / 折角阴影 / 文字 */
+	--ai-ribbon-front: #19c8b9;
+	--ai-ribbon-back: #14998f;
+	--ai-ribbon-fold: #0e6b64;
+	--ai-ribbon-text: #ffffff;
+
+	/* ── 语义变量映射（覆盖 Firefly 骨架） ── */
+	--radius-large: 20px;
+
+	--primary: #0b7d74;
+	--secondary: #19c8b9;
+	--tertiary: #f7cd67;
+
+	--page-bg: #f8f8f0;
+	--card-bg: #f7f3df;
+	--card-bg-transparent: rgb(247 243 223 / var(--card-transparent-opacity, 0.82));
+
+	--deep-text: #4a3823;
+	--title-active: #0b7d74;
+
+	--btn-content: #6b4f2f;
+	--btn-regular-bg: #f2ecd9;
+	--btn-regular-bg-hover: #ebe3cc;
+	--btn-regular-bg-active: #e3d9bd;
+	--btn-plain-bg-hover: #f2ecd9;
+	--btn-plain-bg-active: #ebe3cc;
+	--btn-card-bg-hover: #fbf8ee;
+	--btn-card-bg-active: #f2ecd9;
+
+	--line-divider: #e8dcc8;
+	--line-color: #ddd0b8;
+	--meta-divider: #d9c9a8;
+	--content-meta: #7a6a52;
+
+	--inline-code-bg: #f0e8d4;
+	--inline-code-color: #8a5a2b;
+
+	--muted: #efe8d4;
+	--selection-bg: #ffe08a;
+	--codeblock-bg: #2b2620;
+	--codeblock-topbar-bg: #3a332b;
+	--license-block-bg: #f2ecd9;
+
+	--link-underline: #cfe9e5;
+	--link-hover: #e6f9f6;
+	--link-active: #cfe9e5;
+
+	--float-panel-bg: #fbf8ee;
+
+	--toc-badge-bg: #e6f9f6;
+	--toc-btn-hover: #f2ecd9;
+	--toc-btn-active: #e6f9f6;
+	--toc-indicator-bg: #f2ecd9;
+	--toc-item-active: #0b7d74;
+
+	--admonitions-color-tip: #19c8b9;
+	--admonitions-color-note: #6f9ad6;
+	--admonitions-color-important: #b77dee;
+	--admonitions-color-warning: #e0a800;
+	--admonitions-color-caution: #e05a5a;
+
+	--scrollbar-bg: rgb(74 56 35 / 0.32);
+	--scrollbar-bg-hover: rgb(74 56 35 / 0.45);
+	--scrollbar-bg-active: rgb(74 56 35 / 0.58);
+}
+
+/* ── 2. 设计变量：深色（深暖棕，不用冷灰） ───────────────────────── */
+html[data-ui-theme="animal-island"].dark {
+	--ai-paper: #2b2620;
+	--ai-paper-soft: #332d26;
+	--ai-paper-deep: #241f19;
+	--ai-border: #443b30;
+	--ai-border-strong: #55493a;
+	--ai-ink: #e0d3bd;
+	--ai-ink-strong: #f2e7d3;
+	--ai-ink-muted: #b3a48c;
+	--ai-accent: #3dd4c6;
+	--ai-accent-hover: #5fe0d4;
+	--ai-accent-ink: #5fe0d4;
+	--ai-accent-bg: #1d3a37;
+	--ai-3d: #14110d;
+	--ai-3d-soft: #241f19;
+	--ai-ribbon-front: #2fb3a7;
+	--ai-ribbon-back: #1d837b;
+	--ai-ribbon-fold: #0d4a45;
+	--ai-ribbon-text: #08211f;
+
+	--primary: #3dd4c6;
+	--secondary: #2fb3a7;
+	--tertiary: #f7cd67;
+
+	--page-bg: #1c1915;
+	--card-bg: #2b2620;
+	--card-bg-transparent: rgb(43 38 32 / var(--card-transparent-opacity, 0.82));
+
+	--deep-text: #f2e7d3;
+	--title-active: #5fe0d4;
+
+	--btn-content: #d8cab3;
+	--btn-regular-bg: #332d26;
+	--btn-regular-bg-hover: #3d362e;
+	--btn-regular-bg-active: #474035;
+	--btn-plain-bg-hover: #332d26;
+	--btn-plain-bg-active: #2b2620;
+	--btn-card-bg-hover: #332d26;
+	--btn-card-bg-active: #3d362e;
+
+	--line-divider: #443b30;
+	--line-color: #4d4337;
+	--meta-divider: #55493a;
+	--content-meta: #b3a48c;
+
+	--inline-code-bg: #3a332b;
+	--inline-code-color: #f0c98a;
+
+	--muted: #2f2922;
+	--selection-bg: #4a4033;
+	--codeblock-bg: #17140f;
+	--codeblock-topbar-bg: #241f19;
+	--license-block-bg: #241f19;
+
+	--link-underline: #1d4a45;
+	--link-hover: #1d3a37;
+	--link-active: #245f58;
+
+	--float-panel-bg: #2b2620;
+
+	--toc-badge-bg: #1d3a37;
+	--toc-btn-hover: #332d26;
+	--toc-btn-active: #3d362e;
+	--toc-indicator-bg: #332d26;
+	--toc-item-active: #5fe0d4;
+
+	--admonitions-color-tip: #3dd4c6;
+	--admonitions-color-note: #8fb4ea;
+	--admonitions-color-important: #c9a0f5;
+	--admonitions-color-warning: #f5c31c;
+	--admonitions-color-caution: #e87878;
+
+	--scrollbar-bg: rgb(224 211 189 / 0.32);
+	--scrollbar-bg-hover: rgb(224 211 189 / 0.45);
+	--scrollbar-bg-active: rgb(224 211 189 / 0.58);
+}
+
+/* ── 3. 全局基础 ────────────────────────────────────────────────── */
+html[data-ui-theme="animal-island"] body {
+	color: var(--ai-ink);
+}
+
+/* 选中文字：岛屿黄底 + 深棕字（对比度达标，非装饰性） */
+html[data-ui-theme="animal-island"] ::selection {
+	background: #ffe08a;
+	color: #4a3823;
+}
+
+html[data-ui-theme="animal-island"].dark ::selection {
+	background: #f7cd67;
+	color: #2b2620;
+}
+
+/* ── 4. 卡片：羊皮纸、大圆角、描边、无阴影 ──────────────────────── */
+/* 背景交给 --card-bg 变量自然生效（.card-base 本身就是 bg-(--card-bg)）。
+   这里刻意不写 background，否则会盖掉自带背景图的卡片
+   （如统计页 .analytics-hero 的 hero 图，它用 background 简写 + !important）。 */
+html[data-ui-theme="animal-island"] .card-base,
+html[data-ui-theme="animal-island"] .card-base-transparent {
+	border: 2px solid var(--ai-border) !important;
+	border-radius: 20px !important;
+	box-shadow: none !important;
+}
+
+/* .btn-card 没有 bg-(--card-bg)，单独给底色 */
+html[data-ui-theme="animal-island"] .btn-card {
+	background: var(--ai-paper-soft) !important;
+	border: 2px solid var(--ai-border) !important;
+	border-radius: 20px !important;
+	box-shadow: none !important;
+}
+
+/* 卡片可交互时轻微抬起（库的 Card hoverable 规则） */
+html[data-ui-theme="animal-island"] .card-base.hover\:shadow-md:hover {
+	transform: translateY(-2px);
+}
+
+/* ── 5. 按钮：药丸形 + 3D 堆叠阴影 ──────────────────────────────── */
+/* 主按钮：米白药丸 + 深棕字 + 底部堆叠阴影（库的 primary 按钮就是这个配色） */
+html[data-ui-theme="animal-island"] .btn-regular {
+	border: 2px solid var(--ai-border) !important;
+	border-radius: 50px !important;
+	background: var(--ai-paper-soft) !important;
+	color: var(--ai-ink-strong) !important;
+	font-weight: 700;
+	box-shadow: 0 4px 0 var(--ai-3d-soft);
+	transition:
+		transform var(--ai-dur) var(--ai-ease),
+		box-shadow var(--ai-dur) var(--ai-ease),
+		background-color var(--ai-dur-fast) var(--ai-ease);
+}
+
+html[data-ui-theme="animal-island"] .btn-regular:hover {
+	transform: translateY(-1px);
+	box-shadow: 0 5px 0 var(--ai-3d-soft);
+	background: var(--ai-accent-bg) !important;
+}
+
+html[data-ui-theme="animal-island"] .btn-regular:active {
+	transform: translateY(2px);
+	box-shadow: 0 1px 0 var(--ai-3d-soft);
+}
+
+/* 普通按钮 / 图标按钮：药丸化，去掉方角 */
+html[data-ui-theme="animal-island"] .btn-plain {
+	border-radius: 50px !important;
+	transition:
+		background-color var(--ai-dur-fast) var(--ai-ease),
+		color var(--ai-dur-fast) var(--ai-ease);
+}
+
+html[data-ui-theme="animal-island"] .btn-plain:hover {
+	background: var(--ai-accent-bg) !important;
+	color: var(--ai-accent-ink) !important;
+}
+
+/* ── 6. 标签 chip：暖色药丸 ─────────────────────────────────────── */
+html[data-ui-theme="animal-island"] .tag-item {
+	border: 1.5px solid var(--ai-border-strong);
+	background: var(--ai-paper-soft) !important;
+	color: var(--ai-ink) !important;
+	font-weight: 600;
+	box-shadow: 0 2px 0 var(--ai-3d-soft);
+	transition:
+		transform var(--ai-dur) var(--ai-ease),
+		box-shadow var(--ai-dur) var(--ai-ease),
+		background-color var(--ai-dur-fast) var(--ai-ease);
+}
+
+html[data-ui-theme="animal-island"] .tag-item:hover {
+	transform: translateY(-1px);
+	box-shadow: 0 3px 0 var(--ai-3d-soft);
+	background: var(--ai-accent-bg) !important;
+	color: var(--ai-ink-strong) !important;
+}
+
+html[data-ui-theme="animal-island"] .tag-item:active {
+	transform: translateY(1px);
+	box-shadow: 0 1px 0 var(--ai-3d-soft);
+}
+
+/* ── 7. 浮层面板（设置 / 音乐 / 搜索 / 下拉） ───────────────────── */
+html[data-ui-theme="animal-island"] .float-panel {
+	background: var(--ai-paper) !important;
+	border: 2px solid var(--ai-border) !important;
+	border-radius: 20px !important;
+	box-shadow: 0 6px 0 var(--ai-3d-soft);
+}
+
+/* ── 8. 回到顶部 / 浮动操作按钮 ─────────────────────────────────── */
+html[data-ui-theme="animal-island"] #back-to-top-btn {
+	border: 2px solid var(--ai-border) !important;
+	border-radius: 50px !important;
+	background: var(--ai-paper-soft) !important;
+	color: var(--ai-ink-strong) !important;
+	box-shadow: 0 3px 0 var(--ai-3d-soft);
+	transition:
+		transform var(--ai-dur) var(--ai-ease),
+		box-shadow var(--ai-dur) var(--ai-ease);
+}
+
+html[data-ui-theme="animal-island"] #back-to-top-btn:hover {
+	transform: translateY(-1px);
+	box-shadow: 0 4px 0 var(--ai-3d-soft);
+}
+
+html[data-ui-theme="animal-island"] #back-to-top-btn:active {
+	transform: translateY(2px);
+	box-shadow: 0 1px 0 var(--ai-3d-soft);
+}
+
+/* ── 9. 分页：药丸按钮 ─────────────────────────────────────────── */
+html[data-ui-theme="animal-island"] .pagination-wrapper .btn-card {
+	border: 2px solid var(--ai-border) !important;
+	border-radius: 50px !important;
+	background: var(--ai-paper-soft) !important;
+	box-shadow: 0 3px 0 var(--ai-3d-soft);
+	transition:
+		transform var(--ai-dur) var(--ai-ease),
+		box-shadow var(--ai-dur) var(--ai-ease);
+}
+
+html[data-ui-theme="animal-island"] .pagination-wrapper .btn-card:hover {
+	transform: translateY(-1px);
+	box-shadow: 0 4px 0 var(--ai-3d-soft);
+}
+
+html[data-ui-theme="animal-island"] .pagination-wrapper .btn-card:active {
+	transform: translateY(2px);
+	box-shadow: 0 1px 0 var(--ai-3d-soft);
+}
+
+/* ── 10. 文章卡片：hover 抬起（库的 Card hoverable 规则） ───────── */
+html[data-ui-theme="animal-island"] .post-card-item .card-base:hover,
+html[data-ui-theme="animal-island"] .post-card-item:hover .card-base {
+	transform: translateY(-2px);
+	border-color: var(--ai-border-strong) !important;
+}
+
+/* ── 11. 页脚：暖色分隔线 ─────────────────────────────────────── */
+html[data-ui-theme="animal-island"] .site-footer {
+	color: var(--ai-ink-muted);
+}
+
+html[data-ui-theme="animal-island"] .site-footer .border-t {
+	border-top-color: var(--ai-border) !important;
+}
+
+/* ── 12. 输入框 / 搜索：药丸 + 暖色描边 ────────────────────────── */
+/* 只处理文本类输入；checkbox / radio / range 保持原生外观 */
+html[data-ui-theme="animal-island"] input[type="text"],
+html[data-ui-theme="animal-island"] input[type="search"],
+html[data-ui-theme="animal-island"] input[type="email"],
+html[data-ui-theme="animal-island"] input[type="url"],
+html[data-ui-theme="animal-island"] textarea,
+html[data-ui-theme="animal-island"] select {
+	border-radius: 50px;
+	border: 2px solid var(--ai-border);
+	background: var(--ai-paper-soft);
+	color: var(--ai-ink-strong);
+}
+
+/* 多行输入用大圆角卡片，不做药丸 */
+html[data-ui-theme="animal-island"] textarea {
+	border-radius: 18px;
+}
+
+html[data-ui-theme="animal-island"] input[type="text"]:focus,
+html[data-ui-theme="animal-island"] input[type="search"]:focus,
+html[data-ui-theme="animal-island"] input[type="email"]:focus,
+html[data-ui-theme="animal-island"] input[type="url"]:focus,
+html[data-ui-theme="animal-island"] textarea:focus,
+html[data-ui-theme="animal-island"] select:focus {
+	outline: none;
+	border-color: var(--ai-yellow-border);
+	box-shadow: 0 0 0 3px rgb(255 204 0 / 0.28);
+}
+
+/* 导航栏搜索框：药丸外形由外层 #search-bar 承担，内部 input 必须保持
+   透明无边框 —— 否则聚焦时会多出一圈长方形黄框。 */
+html[data-ui-theme="animal-island"] #search-bar input,
+html[data-ui-theme="animal-island"] #search-bar-inside input {
+	border: none !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	box-shadow: none !important;
+}
+
+html[data-ui-theme="animal-island"] #search-bar input:focus,
+html[data-ui-theme="animal-island"] #search-bar-inside input:focus {
+	outline: none !important;
+	border: none !important;
+	box-shadow: none !important;
+}
+
+/* ── 13. 代码块与表格：暖色圆角 ────────────────────────────────── */
+/* expressive-code 的背景/边框走 --ec-* 变量；语法高亮色由 shiki 主题内联注入，
+   所以浅色模式仍用浅底（深底会让浅色 token 不可读），只把底色调暖。 */
+html[data-ui-theme="animal-island"] .expressive-code {
+	--ec-codeBg: #fbf8ee;
+	--ec-codeFg: #4a3823;
+	--ec-brdCol: #e8dcc8;
+	--ec-brdRad: 16px;
+	--ec-gtrFg: #a89a84;
+	--ec-codeSelBg: #ffe08a;
+}
+
+html[data-ui-theme="animal-island"].dark .expressive-code {
+	--ec-codeBg: #1f1b16;
+	--ec-codeFg: #e0d3bd;
+	--ec-brdCol: #443b30;
+	--ec-gtrFg: #8f8270;
+	--ec-codeSelBg: #4a4033;
+}
+
+html[data-ui-theme="animal-island"] .expressive-code .frame,
+html[data-ui-theme="animal-island"] .expressive-code pre {
+	border-radius: 16px;
+}
+
+html[data-ui-theme="animal-island"] .markdown-content table {
+	border-radius: 16px;
+	overflow: hidden;
+	border: 1.5px solid var(--ai-border-strong);
+}
+
+html[data-ui-theme="animal-island"] .markdown-content thead {
+	background: var(--ai-paper-deep);
+	color: var(--ai-ink-strong);
+}
+
+html[data-ui-theme="animal-island"] .markdown-content tbody tr:nth-child(even) {
+	background: var(--ai-paper-soft);
+}
+
+/* ── 14. 文章分布热力图：按 --hue 算的冷色阶 → 薄荷青阶 ────────── */
+/* GitHub 贡献图保留经典绿色（那是 GitHub 的语义色阶，改了会误读） */
+html[data-ui-theme="animal-island"] .post-cell.level-0 {
+	background: var(--ai-paper-deep);
+}
+html[data-ui-theme="animal-island"] .post-cell.level-1 {
+	background: #b8ece5;
+}
+html[data-ui-theme="animal-island"] .post-cell.level-2 {
+	background: #7fdcd0;
+}
+html[data-ui-theme="animal-island"] .post-cell.level-3 {
+	background: #45c8bb;
+}
+html[data-ui-theme="animal-island"] .post-cell.level-4 {
+	background: #14998f;
+}
+
+html[data-ui-theme="animal-island"].dark .post-cell.level-0 {
+	background: #241f19;
+}
+html[data-ui-theme="animal-island"].dark .post-cell.level-1 {
+	background: #1d3a37;
+}
+html[data-ui-theme="animal-island"].dark .post-cell.level-2 {
+	background: #245f58;
+}
+html[data-ui-theme="animal-island"].dark .post-cell.level-3 {
+	background: #2fb3a7;
+}
+html[data-ui-theme="animal-island"].dark .post-cell.level-4 {
+	background: #3dd4c6;
+}
+
+/* ── 15. 导航栏：暖羊皮纸玻璃岛 ─────────────────────────────────── */
+/* 岛底色从「白卡 26%」提到「羊皮纸 80%」，让导航栏一眼看出是暖色调；
+   全透明阶段（semifull 未滚动）由 navbar.css 的 `background: transparent !important` 接管，
+   改变量不会破坏那套逻辑。 */
+html[data-ui-theme="animal-island"] .navbar-island {
+	--navbar-island-bg: color-mix(in oklch, var(--ai-paper) 80%, transparent);
+	--navbar-island-ring: color-mix(in oklch, var(--ai-border-strong) 75%, transparent);
+	box-shadow:
+		inset 0 0 0 1.5px var(--navbar-island-ring),
+		0 2px 8px rgb(74 56 35 / 0.16);
+}
+
+html[data-ui-theme="animal-island"].dark .navbar-island {
+	box-shadow:
+		inset 0 0 0 1.5px var(--navbar-island-ring),
+		0 2px 8px rgb(0 0 0 / 0.42);
+}
+
+/* 菜单选中态：薄荷青药丸 + 深青描边（原来是白卡 42% 的浅灰药丸） */
+html[data-ui-theme="animal-island"] .navbar-menu-highlight,
+html[data-ui-theme="animal-island"] .navbar-side-highlight,
+html[data-ui-theme="animal-island"] .navbar-menu-island .navbar-dropdown-highlight,
+html[data-ui-theme="animal-island"] #theme-mode-panel .navbar-dropdown-highlight {
+	background: var(--ai-accent-bg);
+	box-shadow: inset 0 0 0 1.5px color-mix(in oklch, var(--ai-accent) 42%, transparent);
+}
+
+/* 选中项与当前主题项：深青文字 + 加粗 */
+html[data-ui-theme="animal-island"] .dropdown-item[data-nav-active],
+html[data-ui-theme="animal-island"] .navbar-theme-mode-item.current-theme-btn {
+	color: var(--ai-accent-ink) !important;
+	font-weight: 700;
+}
+
+/* 导航栏 hover：不要矩形底色，只让文字/图标变色（与春节主题保持一致） */
+html[data-ui-theme="animal-island"] .navbar-island .btn-plain:hover,
+html[data-ui-theme="animal-island"] .navbar-island .btn-plain:active,
+html[data-ui-theme="animal-island"] .navbar-menu-island .navbar-dropdown-content .btn-plain:hover,
+html[data-ui-theme="animal-island"] .navbar-island #theme-mode-panel .navbar-theme-mode-item:hover {
+	background: transparent !important;
+	box-shadow: none !important;
+	color: var(--ai-accent-ink) !important;
+}
+
+/* 展开动画的伪元素底色同样关掉，避免 hover 时仍显出一块矩形 */
+html[data-ui-theme="animal-island"] .navbar-island .btn-plain:not(.scale-animation)::before {
+	content: none !important;
+}
+
+/* 搜索框浮起态：实心暖底 + 薄荷青描边（与去玻璃后的导航岛一致，不留半透明） */
+html[data-ui-theme="animal-island"] .navbar-island #search-bar:hover,
+html[data-ui-theme="animal-island"] .navbar-island #search-bar:focus-within {
+	background: var(--ai-paper-soft);
+	box-shadow: inset 0 0 0 1.5px color-mix(in oklch, var(--ai-accent) 45%, transparent);
+}
+
+/* 玻璃高光与发丝线调暖，避免羊皮纸上泛灰 */
+html[data-ui-theme="animal-island"] {
+	--navbar-glass-highlight: rgb(255 253 245 / 0.7);
+	--navbar-glass-hairline: rgb(255 252 240 / 0.85);
+	--navbar-glass-shine: rgb(255 250 235 / 0.85);
+}
+
+/* 动物岛主题不要毛玻璃：导航岛改成实心羊皮纸卡片。
+   ::before 这一层只负责 blur + 折射，没有布局职责，直接关掉最彻底
+   （只写 backdrop-filter: none 会被压缩器按浏览器目标裁成 -webkit- 单前缀，
+   在部分环境下不生效）。
+   全透明阶段（semifull 未滚动）由 navbar.css 的 background: transparent !important 接管。 */
+html[data-ui-theme="animal-island"] .navbar-island {
+	--navbar-island-bg: var(--ai-paper);
+}
+
+html[data-ui-theme="animal-island"] .navbar-island::before {
+	display: none !important;
+}
+
+/* ── 16. 评论区（Waline） ───────────────────────────────────────── */
+/* Waline 原本就接了 --primary / --card-bg，这里把它拉到主题色板，
+   再把输入框、按钮、卡片改成药丸 + 3D 堆叠的同一套语言。 */
+html[data-ui-theme="animal-island"] #waline {
+	--waline-color: var(--ai-ink);
+	--waline-bg-color: var(--ai-paper);
+	--waline-bg-color-light: var(--ai-paper-soft);
+	--waline-bg-color-hover: var(--ai-paper-deep);
+	--waline-border-color: var(--ai-border);
+	--waline-border: 2px solid var(--ai-border);
+	--waline-light-grey: var(--ai-ink-muted);
+	--waline-dark-grey: var(--ai-ink-muted);
+	--waline-info-color: var(--ai-ink-muted);
+	--waline-info-bg-color: var(--ai-paper-deep);
+	--waline-theme-color: var(--ai-accent-ink);
+	--waline-active-color: var(--ai-accent);
+	--waline-badge-color: var(--ai-accent-ink);
+	--waline-disable-bg-color: var(--ai-paper-deep);
+	--waline-disable-color: var(--ai-ink-muted);
+	--waline-code-bg-color: #2b2620;
+	--waline-bq-color: var(--ai-paper-deep);
+	--waline-avatar-radius: 50px;
+	--waline-box-shadow: none;
+}
+
+/* 输入框：单行药丸，多行编辑器用大圆角卡片 */
+html[data-ui-theme="animal-island"] #waline .wl-header input,
+html[data-ui-theme="animal-island"] #waline .wl-input {
+	padding-inline: 1rem;
+	border-radius: 50px;
+	border: 2px solid var(--ai-border);
+	background: var(--ai-paper-soft);
+}
+
+html[data-ui-theme="animal-island"] #waline .wl-editor {
+	border-radius: 18px;
+	border: 2px solid var(--ai-border);
+	background: var(--ai-paper-soft);
+}
+
+/* 聚焦：岛屿黄描边（与站内输入框一致，不用冷蓝） */
+html[data-ui-theme="animal-island"] #waline .wl-editor:focus,
+html[data-ui-theme="animal-island"] #waline .wl-input:focus,
+html[data-ui-theme="animal-island"] #waline .wl-header input:focus {
+	background: var(--ai-paper-soft);
+	border-color: var(--ai-yellow-border);
+	box-shadow: 0 0 0 3px rgb(255 204 0 / 0.25);
+	outline: none;
+}
+
+/* 按钮：药丸 + 3D 堆叠，与站内 .btn-regular 同一语言 */
+html[data-ui-theme="animal-island"] #waline .wl-btn {
+	border-radius: 50px;
+	font-weight: 700;
+}
+
+html[data-ui-theme="animal-island"] #waline .wl-btn.primary {
+	color: var(--ai-ink-strong);
+	background: var(--ai-paper-soft);
+	border: 2px solid var(--ai-border);
+	box-shadow: 0 3px 0 var(--ai-3d-soft);
+	transition:
+		transform var(--ai-dur) var(--ai-ease),
+		box-shadow var(--ai-dur) var(--ai-ease),
+		background-color var(--ai-dur-fast) var(--ai-ease);
+}
+
+html[data-ui-theme="animal-island"] #waline .wl-btn.primary:hover {
+	color: var(--ai-ink-strong);
+	background: var(--ai-accent-bg);
+	border-color: var(--ai-accent);
+	transform: translateY(-1px);
+	box-shadow: 0 4px 0 var(--ai-3d-soft);
+}
+
+html[data-ui-theme="animal-island"] #waline .wl-btn.primary:active {
+	transform: translateY(2px);
+	box-shadow: 0 1px 0 var(--ai-3d-soft);
+}
+
+html[data-ui-theme="animal-island"] #waline .wl-btn:not(.primary) {
+	border: 2px solid var(--ai-border);
+	background: var(--ai-paper-soft);
+	color: var(--ai-ink);
+}
+
+html[data-ui-theme="animal-island"] #waline .wl-btn:not(.primary):hover {
+	color: var(--ai-accent-ink);
+	border-color: var(--ai-accent);
+	background: var(--ai-accent-bg);
+}
+
+/* 评论卡片与面板：暖色描边 + 大圆角 */
+html[data-ui-theme="animal-island"] #waline .wl-card {
+	border-radius: 18px;
+	border-bottom: 2px solid var(--ai-border);
+}
+
+html[data-ui-theme="animal-island"] #waline .wl-panel {
+	border-radius: 20px;
+	border: 2px solid var(--ai-border);
+	background: var(--ai-paper);
+}
+
+html[data-ui-theme="animal-island"] #waline .wl-header {
+	border-bottom: 2px solid var(--ai-border);
+}
+
+/* ── 17. 统计页 hero：白色渐变遮罩 → 羊皮纸渐变（背景图保留） ──── */
+/* 渐变不透明度整体后移，让左侧 2/3 基本是羊皮纸，只在右侧露出插画；
+   --analytics-blue 只在本区块内换成主题青，图表配色不受影响。 */
+html[data-ui-theme="animal-island"] .analytics-hero {
+	--analytics-blue: var(--ai-accent-ink);
+	background:
+		linear-gradient(
+			90deg,
+			rgb(247 243 223 / 98%) 0%,
+			rgb(247 243 223 / 94%) 42%,
+			rgb(247 243 223 / 62%) 72%,
+			rgb(247 243 223 / 16%) 100%
+		),
+		url("/assets/images/analytics/analytics-hero.webp") center right / cover
+			no-repeat !important;
+	border-color: var(--ai-border) !important;
+	box-shadow: none !important;
+}
+
+html[data-ui-theme="animal-island"].dark .analytics-hero {
+	background:
+		linear-gradient(
+			90deg,
+			rgb(43 38 32 / 96%) 0%,
+			rgb(43 38 32 / 90%) 42%,
+			rgb(43 38 32 / 56%) 72%,
+			rgb(43 38 32 / 18%) 100%
+		),
+		url("/assets/images/analytics/analytics-hero.webp") center right / cover
+			no-repeat !important;
+}
+
+/* ── 18. 减少动效偏好 ────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+	html[data-ui-theme="animal-island"] .btn-regular,
+	html[data-ui-theme="animal-island"] .tag-item,
+	html[data-ui-theme="animal-island"] .card-base {
+		transition: none;
+	}
+}

@@ -84,6 +84,22 @@ export const booknavConfig: BooknavGroup[] = [
 		],
 	},
 	{
+		id: "transfer",
+		name: "文件传输",
+		icon: "material-symbols:upload-rounded",
+		desc: "好用的文件传输工具",
+		weight: 90,
+		items: [
+			{
+				title: "Storage",
+				url: "https://storage.to/zh",
+				desc: "免费文件分享：发送最大 25 GB 的大文件",
+				icon: "https://storage.to/favicon/favicon-96x96.png",
+				weight: 10,
+			},
+		],
+	},
+	{
 		id: "design",
 		name: "设计",
 		icon: "material-symbols:palette-outline-rounded",

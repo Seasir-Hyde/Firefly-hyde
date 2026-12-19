@@ -166,12 +166,30 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 				external: true,
 				icon: "tdesign:logo-cnb-filled",
 			},
-			// {
-			// 	name: "QQ交流群",
-			// 	url: "https://qq.com",
-			// 	external: true,
-			// 	icon: "fa7-brands:qq",
-			// },
+			{
+				name: "个人主页",
+				url: "https://home.seasir.top/",
+				external: true,
+				icon: "material-symbols:home",
+			},
+			{
+				name: "个人图床",
+				url: "https://imgbed.seasir.top/",
+				external: true,
+				icon: "material-symbols:upload-rounded",
+			},
+			{
+				name: "租房记",
+				url: "https://rentledger.seasir.top/",
+				external: true,
+				icon: "material-symbols:home",
+			},
+			{
+				name: "圣诞树",
+				url: "https://christmas.seasir.top/",
+				external: true,
+				icon: "material-symbols:home",
+			},
 		],
 	});
 

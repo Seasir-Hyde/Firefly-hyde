@@ -37,7 +37,9 @@ const hasChildren = processedLink.children && processedLink.children.length > 0;
 			<Icon name="material-symbols:keyboard-arrow-down-rounded" class="text-[1.2rem] transition-transform duration-200 dropdown-arrow absolute right-2.5 top-1/2 -translate-y-1/2" />
 		</button>
 		<div class="dropdown-menu" data-dropdown-menu>
-			<DropdownPanel class="dropdown-content">
+			<DropdownPanel class="dropdown-content navbar-dropdown-content">
+				<span class="dropdown-glass" aria-hidden="true"></span>
+				<span class="navbar-dropdown-highlight" aria-hidden="true"></span>
 				{processedLink.children?.map((child, index) => (
 					<DropdownItem
 						href={child.external ? child.url : url(child.url)}
@@ -46,11 +48,13 @@ const hasChildren = processedLink.children && processedLink.children.length > 0;
 						isLast={index === (processedLink.children?.length || 0) - 1}
 						class="dropdown-item focus-ring-inset h-10"
 					>
-						{child.icon && <Icon name={child.icon} class="text-[1.25rem] mr-3 navbar-icon" />}
-						<span>{child.name}</span>
-						{child.external && (
-							<Icon name="fa7-solid:arrow-up-right-from-square" class="text-[0.75rem] text-black/25 dark:text-white/25 ml-auto" />
-						)}
+						<span class="navbar-dropdown-item-content">
+							{child.icon && <Icon name={child.icon} class="text-[1.25rem] mr-3 navbar-icon" />}
+							<span>{child.name}</span>
+							{child.external && (
+								<Icon name="fa7-solid:arrow-up-right-from-square" class="text-[0.75rem] text-black/25 dark:text-white/25 ml-2" />
+							)}
+						</span>
 					</DropdownItem>
 				))}
 			</DropdownPanel>
@@ -98,6 +102,16 @@ const hasChildren = processedLink.children && processedLink.children.length > 0;
 		.dropdown-container {
 			@apply hidden;
 		}
+	}
+
+	/* 滚动期间强制关闭下拉菜单：触屏设备 hover 会「粘住」，页面滚动后菜单仍悬浮。
+	   滚动时给容器加 .dd-scroll-closed，用 !important 压过 :hover / :focus-within 的展开规则，
+	   玻璃层与选项立即隐藏；滚动停止后移除 class，此时触屏 hover 已被系统清除，菜单保持关闭。 */
+	.dropdown-container.dd-scroll-closed .dropdown-menu {
+		pointer-events: none !important;
+	}
+	.dropdown-container.dd-scroll-closed .dropdown-arrow {
+		transform: none !important;
 	}
 </style>
 
@@ -178,4 +192,133 @@ const hasChildren = processedLink.children && processedLink.children.length > 0;
 	function closeDropdown(_dropdown: Element, trigger: Element, _menu: Element) {
 		trigger.setAttribute('aria-expanded', 'false');
 	}
+
+	function initDropdownHighlights() {
+		document.querySelectorAll<HTMLElement>(".navbar-dropdown-content").forEach((panel) => {
+			if (panel.dataset.highlightInitialized === "true") return;
+			const highlightElement = panel.querySelector<HTMLElement>(".navbar-dropdown-highlight");
+			if (!highlightElement) return;
+			const highlight: HTMLElement = highlightElement;
+
+			let activeTarget: HTMLElement | null = null;
+			let hoveredTarget: HTMLElement | null = null;
+			let initialized = false;
+
+			function normalizePath(path: string) {
+				return path.replace(/\/+$/, "") || "/";
+			}
+
+			function matchesCurrentPath(link: HTMLAnchorElement, path: string) {
+				if (link.target === "_blank") return false;
+				const href = new URL(link.href, location.href);
+				return href.origin === location.origin && normalizePath(href.pathname) === path;
+			}
+
+			function moveHighlight(target: HTMLElement | null) {
+				if (!target?.isConnected) {
+					highlight.style.opacity = "0";
+					return;
+				}
+
+				const panelRect = panel.getBoundingClientRect();
+				const targetRect = target.getBoundingClientRect();
+				const content = target.querySelector<HTMLElement>(".navbar-dropdown-item-content");
+				const contentRect = content?.getBoundingClientRect();
+				const targetStyle = getComputedStyle(target);
+				const paddingLeft = Number.parseFloat(targetStyle.paddingLeft) || 0;
+				const paddingRight = Number.parseFloat(targetStyle.paddingRight) || 0;
+				const left = contentRect ? contentRect.left - paddingLeft : targetRect.left;
+				const width = contentRect
+					? contentRect.width + paddingLeft + paddingRight
+					: targetRect.width;
+				highlight.style.transform = `translate3d(${left - panelRect.left - panel.clientLeft}px, ${targetRect.top - panelRect.top - panel.clientTop}px, 0)`;
+				highlight.style.width = `${width}px`;
+				highlight.style.height = `${targetRect.height}px`;
+				highlight.style.opacity = "1";
+
+				if (!initialized) {
+					initialized = true;
+					requestAnimationFrame(() => highlight.dataset.ready = "true");
+				}
+			}
+
+			function refreshActiveTarget() {
+				const path = normalizePath(location.pathname);
+				activeTarget = Array.from(panel.querySelectorAll<HTMLAnchorElement>(".dropdown-item[href]"))
+					.find((link) => matchesCurrentPath(link, path)) ?? null;
+
+				panel.querySelectorAll<HTMLElement>(".dropdown-item").forEach((item) => {
+					const isActive = item === activeTarget;
+					item.toggleAttribute("data-nav-active", isActive);
+					if (isActive) item.setAttribute("aria-current", "page");
+					else item.removeAttribute("aria-current");
+				});
+
+				moveHighlight(hoveredTarget ?? activeTarget);
+			}
+
+			function getMenuTarget(element: EventTarget | null) {
+				if (!(element instanceof Element)) return null;
+				const target = element.closest<HTMLElement>(".dropdown-item");
+				return target && panel.contains(target) ? target : null;
+			}
+
+			panel.addEventListener("pointerover", (event) => {
+				const target = getMenuTarget(event.target);
+				if (target && target !== hoveredTarget) {
+					hoveredTarget = target;
+					moveHighlight(target);
+				}
+			});
+			panel.addEventListener("pointerleave", () => {
+				hoveredTarget = null;
+				moveHighlight(activeTarget);
+			});
+			panel.addEventListener("focusin", (event) => {
+				const target = getMenuTarget(event.target);
+				if (target) {
+					hoveredTarget = target;
+					moveHighlight(target);
+				}
+			});
+			panel.addEventListener("focusout", (event) => {
+				if (event.relatedTarget instanceof Node && panel.contains(event.relatedTarget)) return;
+				hoveredTarget = null;
+				moveHighlight(activeTarget);
+			});
+			window.addEventListener("resize", () => moveHighlight(hoveredTarget ?? activeTarget));
+			document.addEventListener("astro:page-load", refreshActiveTarget);
+			document.addEventListener("swup:contentReplaced", refreshActiveTarget);
+
+			panel.dataset.highlightInitialized = "true";
+			refreshActiveTarget();
+			document.fonts?.ready.then(() => moveHighlight(hoveredTarget ?? activeTarget));
+		});
+	}
+
+	initDropdownHighlights();
+	document.addEventListener("astro:page-load", initDropdownHighlights);
+	document.addEventListener("swup:contentReplaced", initDropdownHighlights);
+
+	// 滚动时收起所有下拉菜单：PC 端鼠标移开会自动关闭，但平板/触屏设备 hover 会「粘住」，
+	// 页面滚动后菜单仍悬浮不消失。这里在滚动时给所有 dropdown-container 加 .dd-scroll-closed，
+	// 由 CSS 用 !important 压过 :hover / :focus-within 强制隐藏玻璃层与选项；
+	// 滚动停止（debounce）后移除 class，此时触屏 hover 已被系统清除，菜单保持关闭。
+	let scrollCloseTimer: ReturnType<typeof setTimeout> | undefined;
+	function closeDropdownsOnScroll() {
+		const containers = document.querySelectorAll<HTMLElement>("[data-dropdown]");
+		containers.forEach((container) => {
+			container.classList.add("dd-scroll-closed");
+			// 同时清掉 focus，避免滚动结束后 :focus-within 又把菜单拉回来
+			const trigger = container.querySelector<HTMLElement>("[data-dropdown-trigger]");
+			trigger?.blur();
+		});
+		if (scrollCloseTimer) clearTimeout(scrollCloseTimer);
+		scrollCloseTimer = setTimeout(() => {
+			containers.forEach((container) => container.classList.remove("dd-scroll-closed"));
+		}, 150);
+	}
+	window.addEventListener("scroll", closeDropdownsOnScroll, { passive: true });
+	window.addEventListener("touchmove", closeDropdownsOnScroll, { passive: true });
+
 </script>

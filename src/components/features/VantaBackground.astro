@@ -1,0 +1,286 @@
+---
+import { vantaBackground } from "@/config";
+
+const cfg = vantaBackground;
+const hex = (n: number) => `#${n.toString(16).padStart(6, "0")}`;
+// 遮罩颜色转成 "r g b" 通道，配合 CSS 变量控制不同场景下的不透明度
+const rgbChannels = (color: string) => {
+	const h = color.replace("#", "");
+	const full = h.length === 3 ? h.split("").map((c) => c + c).join("") : h;
+	const r = Number.parseInt(full.slice(0, 2), 16);
+	const g = Number.parseInt(full.slice(2, 4), 16);
+	const b = Number.parseInt(full.slice(4, 6), 16);
+	return `${r} ${g} ${b}`;
+};
+---
+
+{
+	cfg.enable && (
+		<>
+			<div
+				id="vanta-bg"
+				class="absolute inset-0 z-[6] pointer-events-none"
+			style={`--vanta-bg-light: ${hex(cfg.light.backgroundColor)}; --vanta-bg-dark: ${hex(cfg.dark.backgroundColor)};`}
+			data-vanta-config={JSON.stringify(cfg)}
+			data-vanta-default-enabled={String(cfg.defaultEnabled)}
+			aria-hidden="true"
+			/>
+			{cfg.scrim.enable && (
+				<div
+					id="vanta-scrim"
+					class="absolute inset-0 z-[7] pointer-events-none"
+					style={`--vanta-scrim-rgb: ${rgbChannels(cfg.scrim.color)}; --vanta-scrim-alpha-base: ${cfg.scrim.opacity}; --vanta-scrim-alpha-short: ${cfg.scrim.shortBannerOpacity}; background-color: rgb(var(--vanta-scrim-rgb) / var(--vanta-scrim-alpha));`}
+					aria-hidden="true"
+				/>
+			)}
+		</>
+	)
+}
+
+{
+	cfg.enable && (
+		<script is:inline>
+			// 默认关闭或访客之前关掉过云海时，在首次绘制前就把这一层藏起来，
+			// 避免先闪一下静态底色再露出壁纸图（localStorage 中的选择优先）
+			(function () {
+				var bg = document.getElementById("vanta-bg");
+				var defaultEnabled = bg ? bg.dataset.vantaDefaultEnabled === "true" : false;
+				try {
+					var stored = localStorage.getItem("vantaEnabled");
+					if (stored === "false" || (stored === null && !defaultEnabled)) {
+						var scrim = document.getElementById("vanta-scrim");
+						if (bg) bg.style.display = "none";
+						if (scrim) scrim.style.display = "none";
+					}
+				} catch (e) {}
+			})();
+		</script>
+	)
+}
+
+<style>
+	/* WebGL 未就绪 / 初始化失败 / 减少动态效果时看到的静态底色 */
+	#vanta-bg {
+		background-color: var(--vanta-bg-light);
+	}
+	:global(:root.dark) #vanta-bg {
+		background-color: var(--vanta-bg-dark);
+	}
+	/* 默认不透明度（内联样式只提供基础值，这里做场景切换的变量中转） */
+	#vanta-scrim {
+		--vanta-scrim-alpha: var(--vanta-scrim-alpha-base);
+	}
+	/* banner 模式非首页：横幅整体上移，只露出底部一段。
+	   画布若铺满整个 wrapper，可见部分就只剩云海最底下的白雾，
+	   白色标题压不住。这里把画布对齐到「可见区域的顶部」并保持原高度，
+	   等于只露出云海的上半部分（天空为主），构图和对比度都正常 */
+	:global(html[data-wallpaper-mode="banner"] body:not(.is-home)) #vanta-bg,
+	:global(html[data-wallpaper-mode="banner"] body:not(.is-home)) #vanta-scrim {
+		top: calc(var(--banner-height-home) - var(--banner-height-non-home));
+		height: var(--banner-height-home);
+	}
+	/* 短横幅露出的云层更亮，遮罩相应加重 */
+	:global(html[data-wallpaper-mode="banner"] body:not(.is-home)) #vanta-scrim {
+		--vanta-scrim-alpha: var(--vanta-scrim-alpha-short);
+	}
+</style>
+
+<script>
+	import type { VantaBackgroundConfig } from "@/types/vantaBackground";
+	import type { VantaEffect } from "vanta/dist/vanta.clouds2.min.js";
+
+	(() => {
+		const el = document.getElementById("vanta-bg");
+		// Swup 只换内容区，壁纸区常驻；用标记位防止重复初始化
+		if (!el || el.dataset.vantaReady) return;
+		el.dataset.vantaReady = "1";
+
+		let cfg: VantaBackgroundConfig;
+		try {
+			cfg = JSON.parse(el.dataset.vantaConfig || "{}");
+		} catch {
+			return;
+		}
+		if (!cfg.enable) return;
+
+		const desktopQuery = window.matchMedia("(min-width: 1024px)");
+		const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+		const scrimEl = document.getElementById("vanta-scrim");
+
+		// 访客在设置面板里的选择优先于配置默认值（localStorage: vantaEnabled）
+		const isUserEnabled = () => {
+			try {
+				const stored = localStorage.getItem("vantaEnabled");
+				return stored === null ? cfg.defaultEnabled : stored === "true";
+			} catch {
+				return cfg.defaultEnabled;
+			}
+		};
+
+		// 关闭时整层隐藏，露出下面的静态壁纸图
+		const setLayerVisible = (visible: boolean) => {
+			el.style.display = visible ? "" : "none";
+			if (scrimEl) scrimEl.style.display = visible ? "" : "none";
+		};
+
+		let instance: VantaEffect | null = null;
+		let loading = false;
+		// 记录上一次的明暗状态，避免 html class 每变一次（如切页过渡类）就重建实例
+		let lastDark = document.documentElement.classList.contains("dark");
+
+		const isDark = () => document.documentElement.classList.contains("dark");
+		const palette = () => (isDark() ? cfg.dark : cfg.light);
+
+		const shouldRun = () => {
+			if (!cfg.enable) return false;
+			if (!isUserEnabled()) return false;
+			if (!cfg.mobile && !desktopQuery.matches) return false;
+			if (cfg.onlyHome && !document.body.classList.contains("is-home")) return false;
+			if (cfg.respectReducedMotion && reducedQuery.matches) return false;
+			// 壁纸模式被切到「纯色」时父级已 display:none，没必要继续跑 WebGL
+			if (document.documentElement.getAttribute("data-wallpaper-mode") === "none") return false;
+			// 壁纸区被隐藏时（如移动端非首页的 banner 模式）尺寸为 0，
+			// 此时初始化会得到一块 0×0 的画布，等它可见后再来
+			const rect = el.getBoundingClientRect();
+			if (rect.width < 1 || rect.height < 1) return false;
+			return true;
+		};
+
+		const destroy = () => {
+			if (instance) {
+				try {
+					instance.destroy();
+				} catch {
+					/* 忽略销毁异常，下面的清理照常执行 */
+				}
+				instance = null;
+			}
+			el.removeAttribute("data-vanta-active");
+			el.replaceChildren();
+		};
+
+		const init = async () => {
+			if (instance || loading || !shouldRun()) return;
+			loading = true;
+			try {
+				const [THREE, mod] = await Promise.all([
+					import("three"),
+					import("vanta/dist/vanta.clouds2.min.js"),
+				]);
+				// vanta 是 UMD/CJS 包，dev 与 build 下 default 的包裹层数不一致，
+				// 这里逐层解包直到拿到可调用函数为止
+				let candidate: unknown = mod;
+				for (let i = 0; i < 4 && candidate && typeof candidate !== "function"; i++) {
+					candidate = (candidate as { default?: unknown }).default;
+				}
+				if (typeof candidate !== "function") {
+					throw new Error("vanta clouds2 模块导出异常");
+				}
+				const CLOUDS2 = candidate as (options: Record<string, unknown>) => VantaEffect;
+				if (instance || !shouldRun()) return;
+
+				const p = palette();
+				instance = CLOUDS2({
+					el,
+					THREE,
+					backgroundColor: p.backgroundColor,
+					skyColor: p.skyColor,
+					cloudColor: p.cloudColor,
+					lightColor: p.lightColor,
+					speed: cfg.speed,
+					scale: desktopQuery.matches ? cfg.scale : cfg.scaleMobile,
+					scaleMobile: cfg.scaleMobile,
+					texturePath: cfg.texturePath,
+				});
+				el.setAttribute("data-vanta-active", "true");
+			} catch (err) {
+				// 失败时保留 CSS 里的静态底色，页面不至于空一块
+				console.warn("[vanta] 背景初始化失败，已回退为静态底色", err);
+			} finally {
+				loading = false;
+			}
+		};
+
+		let retryTimer = 0;
+		const scheduleRetry = () => {
+			if (retryTimer) return;
+			retryTimer = window.setTimeout(() => {
+				retryTimer = 0;
+				if (!instance && shouldRun()) void init();
+			}, 800);
+		};
+
+		const refresh = () => {
+			const userOn = isUserEnabled();
+			setLayerVisible(userOn);
+			if (!userOn) {
+				destroy();
+				return;
+			}
+			if (shouldRun()) {
+				if (!instance) void init();
+				return;
+			}
+			destroy();
+			// 切页瞬间壁纸区可能还没拿到高度，稍后再试一次
+			const rect = el.getBoundingClientRect();
+			if (rect.width < 1 || rect.height < 1) scheduleRetry();
+		};
+
+		// 首屏让路给内容，空闲后再加载 three 与 vanta
+		setLayerVisible(isUserEnabled());
+		const idle =
+			window.requestIdleCallback || ((cb) => window.setTimeout(cb, 1200));
+		idle(() => refresh());
+
+		// 明暗主题切换：颜色只在初始化时读取，需要重建实例
+		new MutationObserver(() => {
+			const dark = isDark();
+			if (dark === lastDark) return;
+			lastDark = dark;
+			if (!instance) return;
+			destroy();
+			void init();
+		}).observe(document.documentElement, {
+			attributes: true,
+			attributeFilter: ["class"],
+		});
+
+		// 壁纸模式切换（设置面板里改 banner / fullscreen / none）
+		window.addEventListener("wallpaperModeChange", refresh);
+		// 设置面板里的「云海动态背景」开关
+		window.addEventListener("vantaToggle", refresh);
+		// Swup 切页后 body.is-home 会变，onlyHome 需要重新判定
+		document.addEventListener("astro:page-load", refresh);
+		document.addEventListener("swup:contentReplaced", refresh);
+
+		// 首页↔非首页切换时横幅高度会变（65vh ↔ 45vh），vanta 只监听 window resize，
+		// 这里补一个元素尺寸监听，避免画布尺寸和容器对不上被拉伸
+		if (typeof ResizeObserver !== "undefined") {
+			let rafId = 0;
+			new ResizeObserver(() => {
+				if (!instance || rafId) return;
+				rafId = window.requestAnimationFrame(() => {
+					rafId = 0;
+					if (!instance) return;
+					const r = el.getBoundingClientRect();
+					if (r.width < 1 || r.height < 1) return;
+					instance.resize();
+				});
+			}).observe(el);
+		}
+
+		// 跨断点时 scale 不同，重建
+		const onBreakpoint = () => {
+			if (!instance) return;
+			destroy();
+			void init();
+		};
+		if (desktopQuery.addEventListener) desktopQuery.addEventListener("change", onBreakpoint);
+		else if (desktopQuery.addListener) desktopQuery.addListener(onBreakpoint);
+
+		// 系统「减少动态效果」实时开关
+		if (reducedQuery.addEventListener) reducedQuery.addEventListener("change", refresh);
+		else if (reducedQuery.addListener) reducedQuery.addListener(refresh);
+	})();
+</script>

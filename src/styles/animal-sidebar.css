@@ -1,0 +1,344 @@
+/* ==========================================================================
+   Animal Island 风格 —— 侧边栏小组件
+   来源：animal-island-ui（https://github.com/guokaigdg/animal-island-ui）
+   设计要点：羊皮纸底 / 大地棕墨色 / 药丸形控件 / 主按钮 3D 堆叠阴影 /
+            丝带横幅标题 / 0.25s cubic-bezier(.4,0,.2,1) 动效
+   作用域：仅 #left-sidebar / #right-sidebar / #bottom-sidebar，
+          不影响正文、导航栏与其他页面
+   ========================================================================== */
+
+/* ── 卡片外壳：羊皮纸卡片，无阴影，大圆角 ─────────────────────── */
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .card-base,
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .card-base-transparent {
+	background: var(--ai-paper) !important;
+	border: 2px solid var(--ai-border) !important;
+	border-radius: 20px !important;
+	box-shadow: none !important;
+	color: var(--ai-ink);
+}
+
+/* ── 标题：丝带横幅（swallowtail ribbon） ─────────────────────── */
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .widget-title {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	margin: 1rem 1rem 0.65rem 1.15rem;
+	font-size: 15px;
+	line-height: 1;
+}
+
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .widget-ribbon {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 100%;
+	height: 2em;
+	padding: 0 1.35em;
+	color: var(--ai-ribbon-text);
+	font-weight: 800;
+	font-size: inherit;
+	letter-spacing: 0.04em;
+	white-space: nowrap;
+	filter: drop-shadow(0 0.08em 0.12em rgb(0 0 0 / 0.05));
+}
+
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .widget-name {
+	position: relative;
+	z-index: 4;
+	display: inline-flex;
+	align-items: center;
+	height: 2em;
+	padding-top: 0.11em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	text-shadow: 0 0.04em 0.08em rgb(0 0 0 / 0.06);
+}
+
+/* 燕尾（后方丝带两端） */
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .widget-ribbon-back {
+	position: absolute;
+	bottom: -0.4em;
+	width: 1.7em;
+	height: 1.7em;
+	background: var(--ai-ribbon-back);
+	z-index: 1;
+}
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .widget-ribbon-back-l {
+	left: -0.6em;
+	border-radius: 0.08em 0 0 0.08em;
+	clip-path: polygon(100% 0%, 100% 100%, 0% 100%, 30% 50%, 0% 0%);
+}
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .widget-ribbon-back-r {
+	right: -0.6em;
+	border-radius: 0 0.08em 0.08em 0;
+	clip-path: polygon(0% 0%, 100% 0%, 70% 50%, 100% 100%, 0% 100%);
+}
+
+/* 折角阴影三角 */
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .widget-ribbon-fold {
+	position: absolute;
+	top: calc(100% - 0.05em);
+	width: 0;
+	height: 0;
+	border-style: solid;
+	z-index: 2;
+}
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .widget-ribbon-fold-l {
+	left: 0.15em;
+	border-width: 0 0.95em 0.45em 0;
+	border-color: transparent var(--ai-ribbon-fold) transparent transparent;
+	transform-origin: top left;
+}
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .widget-ribbon-fold-r {
+	right: 0.16em;
+	border-width: 0 0 0.45em 0.95em;
+	border-color: transparent transparent transparent var(--ai-ribbon-fold);
+}
+
+/* 前面板：轻微透视抬起，形成立体感 */
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .widget-ribbon-front {
+	position: absolute;
+	inset: 0 0.1em;
+	background: var(--ai-ribbon-front);
+	border-radius: 0.2em;
+	z-index: 3;
+	transform: perspective(11.5em) rotateX(3deg);
+	box-shadow: inset 0 -0.06em rgb(0 0 0 / 0.05);
+	pointer-events: none;
+}
+
+/* ── 展开 / 收起按钮：药丸 + 3D 堆叠阴影 ─────────────────────── */
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .expand-btn {
+	padding-left: 1rem;
+	padding-right: 1rem;
+	margin-bottom: 0.5rem;
+}
+
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .expand-btn button,
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .expand-btn a {
+	width: 100%;
+	height: 40px;
+	border: 2px solid var(--ai-border) !important;
+	border-radius: 50px !important;
+	background: var(--ai-paper-soft) !important;
+	color: var(--ai-ink-strong) !important;
+	font-weight: 700;
+	font-size: 14px;
+	box-shadow: 0 3px 0 var(--ai-3d-soft);
+	transition:
+		transform var(--ai-dur) var(--ai-ease),
+		box-shadow var(--ai-dur) var(--ai-ease),
+		background-color var(--ai-dur-fast) var(--ai-ease);
+}
+
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .expand-btn button:hover,
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .expand-btn a:hover {
+	transform: translateY(-1px);
+	box-shadow: 0 4px 0 var(--ai-3d-soft);
+	background: var(--ai-accent-bg) !important;
+}
+
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .expand-btn button:active,
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .expand-btn a:active {
+	transform: translateY(2px);
+	box-shadow: 0 1px 0 var(--ai-3d-soft);
+}
+
+/* 按钮内部的图标与文字跟随药丸配色，去掉原来的位移 */
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .expand-btn .text-\(--primary\) {
+	color: inherit !important;
+	transform: none;
+}
+
+/* ── 分类 / 链接项：药丸按钮 ─────────────────────────────────── */
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .widget-link-item {
+	height: 40px;
+	padding: 0 0.4rem 0 1rem !important;
+	border: 2px solid var(--ai-border);
+	border-radius: 50px;
+	background: var(--ai-paper-soft);
+	color: var(--ai-ink) !important;
+	font-weight: 600;
+	box-shadow: 0 3px 0 var(--ai-3d-soft);
+	transition:
+		transform var(--ai-dur) var(--ai-ease),
+		box-shadow var(--ai-dur) var(--ai-ease),
+		background-color var(--ai-dur-fast) var(--ai-ease),
+		border-color var(--ai-dur-fast) var(--ai-ease);
+}
+
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .widget-link-item:hover {
+	transform: translateY(-1px);
+	box-shadow: 0 4px 0 var(--ai-3d-soft);
+	background: var(--ai-accent-bg);
+	border-color: var(--ai-accent);
+	color: var(--ai-ink-strong) !important;
+}
+
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .widget-link-item:active {
+	transform: translateY(2px);
+	box-shadow: 0 1px 0 var(--ai-3d-soft);
+}
+
+/* 计数徽章：黄色渐变药丸 */
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .widget-count-badge {
+	min-width: 2rem;
+	height: 26px;
+	padding: 0 0.6rem;
+	border: 1.5px solid var(--ai-yellow-border);
+	border-radius: 50px;
+	background: linear-gradient(180deg, var(--ai-yellow-top), var(--ai-yellow)) !important;
+	color: #725d42 !important;
+	font-weight: 800;
+	font-size: 13px;
+	box-shadow: 0 2px 6px rgb(61 52 40 / 0.18);
+}
+
+/* ── 标签 chip：暖色药丸 ─────────────────────────────────────── */
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .tag-item {
+	border: 1.5px solid var(--ai-border-strong);
+	background: var(--ai-paper-soft) !important;
+	color: var(--ai-ink) !important;
+	font-weight: 600;
+	box-shadow: 0 2px 0 var(--ai-3d-soft);
+	transition:
+		transform var(--ai-dur) var(--ai-ease),
+		box-shadow var(--ai-dur) var(--ai-ease),
+		background-color var(--ai-dur-fast) var(--ai-ease);
+}
+
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .tag-item:hover {
+	transform: translateY(-1px);
+	box-shadow: 0 3px 0 var(--ai-3d-soft);
+	background: var(--ai-accent-bg) !important;
+	color: var(--ai-ink-strong) !important;
+}
+
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .tag-item:active {
+	transform: translateY(1px);
+	box-shadow: 0 1px 0 var(--ai-3d-soft);
+}
+
+/* ── 目录条目：hover 变药丸高亮 ─────────────────────────────── */
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .toc-item {
+	border-radius: 50px;
+	transition: background-color var(--ai-dur-fast) var(--ai-ease);
+}
+
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .toc-item:hover {
+	background: var(--ai-accent-bg);
+}
+
+/* ── 卡片内文字统一到暖墨色（避免纯黑/冷灰） ─────────────────── */
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .card-base .text-neutral-700,
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .card-base .text-neutral-900 {
+	color: var(--ai-ink) !important;
+}
+
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .card-base .text-neutral-500,
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .card-base .text-neutral-400 {
+	color: var(--ai-ink-muted) !important;
+}
+
+/* ── 时间进度（Schedule）：蓝色进度条 → 薄荷青 ───────────────── */
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .schedule-progress-bar {
+	height: 10px;
+	border-radius: 50px;
+	background-color: var(--ai-paper-soft);
+}
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .schedule-progress-bar::-webkit-progress-bar {
+	background-color: var(--ai-paper-soft);
+	border-radius: 50px;
+}
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .schedule-progress-bar::-webkit-progress-value {
+	background: var(--ai-accent);
+	border-radius: 50px;
+	transition: width var(--ai-dur) var(--ai-ease);
+}
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .schedule-progress-bar::-moz-progress-bar {
+	background: var(--ai-accent);
+	border-radius: 50px;
+}
+
+/* 百分比文字与距节日天数：用深一档的青，保证羊皮纸上的对比度 */
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .year-progress,
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .month-progress,
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .week-progress,
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .nearest-holiday-days {
+	color: var(--ai-accent-ink) !important;
+}
+
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .holiday-section {
+	border-top-color: var(--ai-border) !important;
+}
+
+/* ── 日历：今天高亮环 + 文章标记点 ───────────────────────────── */
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .calendar-day {
+	--tw-ring-color: var(--ai-accent);
+}
+
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .calendar-day span[class*="bg-(--primary)"] {
+	background-color: var(--ai-accent) !important;
+}
+
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .calendar-day span[class*="text-(--primary)"] {
+	color: var(--ai-accent-ink) !important;
+}
+
+/* ── 推送节奏热力图：蓝色格子 → 薄荷青 ─────────────────────── */
+/* 只改有数据（内联 opacity）的格子，空格子保留原来的中性底色 */
+html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .heatmap-cell[style*="opacity"] {
+	background-color: var(--ai-accent) !important;
+	border-radius: 4px;
+}
+
+/* ── 减少动效偏好 ───────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+	html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .expand-btn button,
+	html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .expand-btn a,
+	html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .widget-link-item,
+	html[data-ui-theme="animal-island"] :is(#left-sidebar, #right-sidebar, #bottom-sidebar) .tag-item {
+		transition: none;
+	}
+}
+
+/* ==========================================================================
+   非动物岛主题下的回退：丝带结构退化为透明包装
+   --------------------------------------------------------------------------
+   WidgetLayout 的标题为了做丝带横幅，多包了一层 span 结构。
+   切回 firefly（或主题总开关关闭）时，必须让这层结构完全"消失"，
+   只留下标题文字，否则原生样式会被这层包装破坏。
+   ========================================================================== */
+html:not([data-ui-theme="animal-island"]) .widget-ribbon {
+	display: inline;
+	max-width: none;
+	height: auto;
+	padding: 0;
+	color: inherit;
+	font-weight: inherit;
+	letter-spacing: inherit;
+	white-space: normal;
+	filter: none;
+}
+
+html:not([data-ui-theme="animal-island"]) .widget-ribbon-back,
+html:not([data-ui-theme="animal-island"]) .widget-ribbon-fold,
+html:not([data-ui-theme="animal-island"]) .widget-ribbon-front {
+	display: none;
+}
+
+html:not([data-ui-theme="animal-island"]) .widget-name {
+	display: inline;
+	height: auto;
+	padding-top: 0;
+	overflow: visible;
+	text-overflow: clip;
+	text-shadow: none;
+}
+
+/* 动物岛主题下，标题左侧的原生竖线装饰让位给丝带 */
+html[data-ui-theme="animal-island"] .widget-title::before {
+	display: none;
+}

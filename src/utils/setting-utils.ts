@@ -19,7 +19,9 @@ import {
 	expressiveCodeConfig,
 	sakuraConfig,
 	siteConfig,
+	vantaBackground,
 } from "../config";
+import { refreshColorScheme } from "./color-scheme-utils";
 import { isHomePage as checkIsHomePage } from "./layout-utils";
 
 // Declare global functions
@@ -125,6 +127,8 @@ export function setHue(hue: number): void {
 		return;
 	}
 	r.style.setProperty("--hue", String(hue));
+	// 色相是 M3 配色的源色，变化后需要重新生成角色色（Color Style/Spec 启用时）
+	refreshColorScheme();
 }
 
 export function applyThemeToDocument(theme: LIGHT_DARK_MODE): void {
@@ -185,6 +189,11 @@ export function applyThemeToDocument(theme: LIGHT_DARK_MODE): void {
 	// Set the theme for Expressive Code based on current mode
 	if (needsCodeThemeUpdate) {
 		document.documentElement.setAttribute("data-theme", expectedTheme);
+	}
+
+	// 明暗变化会让 M3 重新选取角色色（深/浅色方案不同），需刷新
+	if (needsThemeChange) {
+		refreshColorScheme();
 	}
 }
 
@@ -256,6 +265,9 @@ export function setupSystemThemeListener(): void {
 
 		// 触发自定义事件通知其他组件（仅在真正切换时触发）
 		window.dispatchEvent(new CustomEvent("theme-change"));
+
+		// 明暗变化会让 M3 重新选取角色色，需刷新
+		refreshColorScheme();
 	};
 
 	// 立即调用一次以设置初始状态
@@ -472,7 +484,30 @@ export function updateNavbarTransparency(mode: WALLPAPER_MODE): void {
 
 	// 更新导航栏的透明模式属性
 	navbar.setAttribute("data-transparent-mode", transparentMode);
-	navbar.style.setProperty("--navbar-glass-blur", `${blurAmount}px`);
+	// 用户液态玻璃模糊度覆盖（设置面板滑块写入 localStorage），仅作用于玻璃态（blur > 0）
+	const storedGlassBlur = readNavbarGlassBlurOverride();
+	const effectiveBlur =
+		blurAmount > 0 && storedGlassBlur !== null ? storedGlassBlur : blurAmount;
+	navbar.style.setProperty("--navbar-glass-blur", `${effectiveBlur}px`);
+	// 镜像到 :root：卡片等导航栏外的玻璃面读同一个模糊度（全站玻璃统一）
+	document.documentElement.style.setProperty(
+		"--navbar-glass-blur",
+		`${effectiveBlur}px`,
+	);
+	// 同步玻璃面开关与折射总开关（Swup 切页 / 模式切换后保持一致）
+	// 玻璃面是否存在只取决于模式，与模糊度无关：blur=0 只是去掉霜化模糊，仍保留液态折射
+	const glassOn =
+		mode !== WALLPAPER_NONE &&
+		!(mode === WALLPAPER_BANNER && transparentMode === "none");
+	navbar.setAttribute("data-glass", glassOn ? "on" : "off");
+	applyNavbarGlassDistortionFlag(glassOn);
+	// 面板毛玻璃跟随用户覆盖（仅存在覆盖时，避免覆盖 Layout SSR 注入的配置默认值）
+	if (storedGlassBlur !== null) {
+		document.documentElement.style.setProperty(
+			"--navbar-panel-blur",
+			`${Math.max(effectiveBlur, 2)}px`,
+		);
+	}
 
 	// 移除现有的透明模式类
 	navbar.classList.remove(
@@ -683,6 +718,211 @@ export function applyStoredOverlaySettingsToDocument(): void {
 	applyOverlayOpacityToDocument(getStoredOverlayOpacity());
 	applyOverlayBlurToDocument(getStoredOverlayBlur());
 	applyOverlayCardOpacityToDocument(getStoredOverlayCardOpacity());
+}
+
+// ── 液态玻璃参数（导航栏 / 面板 / 首页标题图标共用）──────────────────
+export const NAVBAR_GLASS_DEFAULT_SCALE = 150;
+export const NAVBAR_GLASS_DEFAULT_FREQUENCY = 0.01;
+const NAVBAR_GLASS_MAX_BLUR = 30;
+const NAVBAR_GLASS_MAX_SCALE = 200;
+const NAVBAR_GLASS_MIN_FREQUENCY = 0.002;
+const NAVBAR_GLASS_MAX_FREQUENCY = 0.03;
+
+export function getDefaultNavbarGlassBlur(): number {
+	return backgroundWallpaper.banner?.navbar?.blur ?? 20;
+}
+
+/** 读取用户覆盖的模糊度；未覆盖时返回 null（与"回退到配置默认值"区分开） */
+function readNavbarGlassBlurOverride(): number | null {
+	if (
+		typeof localStorage === "undefined" ||
+		typeof localStorage.getItem !== "function"
+	) {
+		return null;
+	}
+	const stored = localStorage.getItem("navbarGlassBlur");
+	if (stored === null) {
+		return null;
+	}
+	const parsed = Number.parseFloat(stored);
+	if (Number.isNaN(parsed)) {
+		return null;
+	}
+	return clampNumber(parsed, 0, NAVBAR_GLASS_MAX_BLUR);
+}
+
+export function getStoredNavbarGlassBlur(): number {
+	return readNavbarGlassBlurOverride() ?? getDefaultNavbarGlassBlur();
+}
+
+export function getStoredNavbarGlassScale(): number {
+	if (
+		typeof localStorage === "undefined" ||
+		typeof localStorage.getItem !== "function"
+	) {
+		return NAVBAR_GLASS_DEFAULT_SCALE;
+	}
+	const stored = localStorage.getItem("navbarGlassScale");
+	if (stored === null) {
+		return NAVBAR_GLASS_DEFAULT_SCALE;
+	}
+	const parsed = Number.parseFloat(stored);
+	if (Number.isNaN(parsed)) {
+		return NAVBAR_GLASS_DEFAULT_SCALE;
+	}
+	return clampNumber(parsed, 0, NAVBAR_GLASS_MAX_SCALE);
+}
+
+export function getStoredNavbarGlassFrequency(): number {
+	if (
+		typeof localStorage === "undefined" ||
+		typeof localStorage.getItem !== "function"
+	) {
+		return NAVBAR_GLASS_DEFAULT_FREQUENCY;
+	}
+	const stored = localStorage.getItem("navbarGlassFrequency");
+	if (stored === null) {
+		return NAVBAR_GLASS_DEFAULT_FREQUENCY;
+	}
+	const parsed = Number.parseFloat(stored);
+	if (Number.isNaN(parsed)) {
+		return NAVBAR_GLASS_DEFAULT_FREQUENCY;
+	}
+	return clampNumber(parsed, NAVBAR_GLASS_MIN_FREQUENCY, NAVBAR_GLASS_MAX_FREQUENCY);
+}
+
+/** 判断当前壁纸/透明模式下是否存在玻璃面（与模糊度无关：blur=0 仍保留液态折射） */
+function navbarGlassSurfaceOn(): boolean {
+	if (typeof document === "undefined") {
+		return false;
+	}
+	const mode = document.documentElement.getAttribute("data-wallpaper-mode");
+	if (mode === "none") {
+		return false;
+	}
+	const navbar = document.getElementById("navbar");
+	// banner 的 transparentMode=none 不渲染玻璃；overlay 的 data-transparent-mode 同样是 "none"，
+	// 但它是全屏透明壁纸模式，毛玻璃由 main.css 强制提供
+	if (
+		mode === WALLPAPER_BANNER &&
+		navbar?.getAttribute("data-transparent-mode") === "none"
+	) {
+		return false;
+	}
+	return true;
+}
+
+/** data-glass-distortion 挂在 :root 上，导航栏/面板/首页图标共用同一开关 */
+function applyNavbarGlassDistortionFlag(glassOn: boolean): void {
+	const scale = getStoredNavbarGlassScale();
+	document.documentElement.setAttribute(
+		"data-glass-distortion",
+		glassOn && scale > 0 ? "on" : "off",
+	);
+}
+
+export function applyNavbarGlassBlurToDocument(blur: number): void {
+	if (typeof document === "undefined") {
+		return;
+	}
+	const safeBlur = clampNumber(blur, 0, NAVBAR_GLASS_MAX_BLUR);
+	const navbar = document.getElementById("navbar");
+	navbar?.style.setProperty("--navbar-glass-blur", `${safeBlur}px`);
+	// 镜像到 :root：卡片等导航栏外的玻璃面读同一个模糊度（全站玻璃统一）
+	document.documentElement.style.setProperty(
+		"--navbar-glass-blur",
+		`${safeBlur}px`,
+	);
+	// 面板毛玻璃跟随调节，带 2px 最小值（与 Layout.astro 的 SSR 注入规则一致）
+	document.documentElement.style.setProperty(
+		"--navbar-panel-blur",
+		`${Math.max(safeBlur, 2)}px`,
+	);
+	const glassOn = navbarGlassSurfaceOn();
+	navbar?.setAttribute("data-glass", glassOn ? "on" : "off");
+	applyNavbarGlassDistortionFlag(glassOn);
+}
+
+export function applyNavbarGlassParamsToDocument(
+	scale: number,
+	frequency: number,
+): void {
+	if (typeof document === "undefined") {
+		return;
+	}
+	const safeScale = clampNumber(scale, 0, NAVBAR_GLASS_MAX_SCALE);
+	const safeFrequency = clampNumber(
+		frequency,
+		NAVBAR_GLASS_MIN_FREQUENCY,
+		NAVBAR_GLASS_MAX_FREQUENCY,
+	);
+	// 同步导航栏滤镜（卡片的液态折射由壁纸层承担，共用这组参数）
+	for (const id of ["navbar-glass-distortion"]) {
+		const turbulence = document.querySelector(`#${id} feTurbulence`);
+		turbulence?.setAttribute(
+			"baseFrequency",
+			`${safeFrequency} ${safeFrequency.toFixed(4)}`,
+		);
+		const displacement = document.querySelector(`#${id} feDisplacementMap`);
+		displacement?.setAttribute("scale", String(Math.round(safeScale)));
+	}
+	const glassOn =
+		document.getElementById("navbar")?.getAttribute("data-glass") === "on";
+	applyNavbarGlassDistortionFlag(glassOn);
+}
+
+export function setNavbarGlassBlur(blur: number): void {
+	const safeBlur = clampNumber(blur, 0, NAVBAR_GLASS_MAX_BLUR);
+	if (
+		typeof localStorage !== "undefined" &&
+		typeof localStorage.setItem === "function"
+	) {
+		localStorage.setItem("navbarGlassBlur", String(safeBlur));
+	}
+	applyNavbarGlassBlurToDocument(safeBlur);
+}
+
+export function setNavbarGlassScale(scale: number): void {
+	const safeScale = clampNumber(scale, 0, NAVBAR_GLASS_MAX_SCALE);
+	if (
+		typeof localStorage !== "undefined" &&
+		typeof localStorage.setItem === "function"
+	) {
+		localStorage.setItem("navbarGlassScale", String(safeScale));
+	}
+	applyNavbarGlassParamsToDocument(safeScale, getStoredNavbarGlassFrequency());
+}
+
+export function setNavbarGlassFrequency(frequency: number): void {
+	const safeFrequency = clampNumber(
+		frequency,
+		NAVBAR_GLASS_MIN_FREQUENCY,
+		NAVBAR_GLASS_MAX_FREQUENCY,
+	);
+	if (
+		typeof localStorage !== "undefined" &&
+		typeof localStorage.setItem === "function"
+	) {
+		localStorage.setItem("navbarGlassFrequency", String(safeFrequency));
+	}
+	applyNavbarGlassParamsToDocument(getStoredNavbarGlassScale(), safeFrequency);
+}
+
+/** 恢复默认：清除覆盖并按配置默认值重新应用 */
+export function resetNavbarGlassSettings(): void {
+	if (
+		typeof localStorage !== "undefined" &&
+		typeof localStorage.removeItem === "function"
+	) {
+		localStorage.removeItem("navbarGlassBlur");
+		localStorage.removeItem("navbarGlassScale");
+		localStorage.removeItem("navbarGlassFrequency");
+	}
+	applyNavbarGlassBlurToDocument(getDefaultNavbarGlassBlur());
+	applyNavbarGlassParamsToDocument(
+		NAVBAR_GLASS_DEFAULT_SCALE,
+		NAVBAR_GLASS_DEFAULT_FREQUENCY,
+	);
 }
 
 // Waves animation functions
@@ -1100,4 +1340,65 @@ export function setCardFollowThemeEnabled(enabled: boolean): void {
 	} else {
 		document.body.classList.remove("card-follow-theme-hue");
 	}
+}
+
+// Bubble effect functions（壁纸液体气泡）
+export function getDefaultBubbleEnabled(): boolean {
+	return backgroundWallpaper.common?.bubbles?.enable ?? false;
+}
+
+export function getStoredBubbleEnabled(): boolean {
+	if (typeof localStorage === "undefined") {
+		return getDefaultBubbleEnabled();
+	}
+	const stored = localStorage.getItem("bubbleEnabled");
+	if (stored === null) {
+		return getDefaultBubbleEnabled();
+	}
+	return stored === "true";
+}
+
+export function setBubbleEnabled(enabled: boolean): void {
+	if (
+		typeof localStorage === "undefined" ||
+		typeof localStorage.setItem !== "function"
+	) {
+		return;
+	}
+	localStorage.setItem("bubbleEnabled", String(enabled));
+	document.documentElement.setAttribute("data-bubble-enabled", String(enabled));
+	// 实时启停气泡：BubbleEffect 监听此事件
+	window.dispatchEvent(
+		new CustomEvent("bubbleToggle", { detail: { enabled } }),
+	);
+}
+
+// Vanta 动态背景（云海）
+export function getDefaultVantaEnabled(): boolean {
+	return vantaBackground.enable && vantaBackground.defaultEnabled;
+}
+
+export function getStoredVantaEnabled(): boolean {
+	if (typeof localStorage === "undefined") {
+		return getDefaultVantaEnabled();
+	}
+	const stored = localStorage.getItem("vantaEnabled");
+	if (stored === null) {
+		return getDefaultVantaEnabled();
+	}
+	return stored === "true";
+}
+
+export function setVantaEnabled(enabled: boolean): void {
+	if (
+		typeof localStorage === "undefined" ||
+		typeof localStorage.setItem !== "function"
+	) {
+		return;
+	}
+	localStorage.setItem("vantaEnabled", String(enabled));
+	// 实时启停云海：VantaBackground 监听此事件
+	window.dispatchEvent(
+		new CustomEvent("vantaToggle", { detail: { enabled } }),
+	);
 }

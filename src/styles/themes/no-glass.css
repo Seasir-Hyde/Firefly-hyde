@@ -1,0 +1,70 @@
+/* ==========================================================================
+   关闭玻璃效果：animal-island / spring-festival 共用
+   --------------------------------------------------------------------------
+   两套主题都是实心纸感设计语言，不需要站点默认的液态玻璃。
+   这里统一关掉：
+   1. 所有元素（含伪元素）的 backdrop-filter / -webkit-backdrop-filter；
+   2. 折射用 SVG filter（url(#navbar-glass-distortion)）；
+   3. 玻璃面板的半透明底色与白色内高光，改成主题实色 + 主题描边。
+   作用域只覆盖这两个 data-ui-theme，原生主题不受影响。
+   ========================================================================== */
+
+/* ── 1. 全站禁用毛玻璃模糊 ──────────────────────────────────────── */
+html[data-ui-theme="animal-island"] *,
+html[data-ui-theme="animal-island"] *::before,
+html[data-ui-theme="animal-island"] *::after,
+html[data-ui-theme="spring-festival"] *,
+html[data-ui-theme="spring-festival"] *::before,
+html[data-ui-theme="spring-festival"] *::after {
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+}
+
+/* ── 2. 禁用折射滤镜（玻璃层上的 SVG 扭曲） ─────────────────────── */
+html[data-ui-theme="animal-island"] #navbar[data-glass="on"] .navbar-island::before,
+html[data-ui-theme="animal-island"] :is(.dropdown-content, .float-panel)::before,
+html[data-ui-theme="animal-island"] .banner-link::before,
+html[data-ui-theme="spring-festival"] #navbar[data-glass="on"] .navbar-island::before,
+html[data-ui-theme="spring-festival"] :is(.dropdown-content, .float-panel)::before,
+html[data-ui-theme="spring-festival"] .banner-link::before {
+	filter: none !important;
+	-webkit-filter: none !important;
+}
+
+/* ── 3. 玻璃层本身不再渲染（导航岛 / 下拉面板 / 浮层 / 横幅按钮） ── */
+html[data-ui-theme="animal-island"] .navbar-island::before,
+html[data-ui-theme="animal-island"] :is(.dropdown-content, .float-panel)::before,
+html[data-ui-theme="animal-island"] .banner-link::before,
+html[data-ui-theme="spring-festival"] .navbar-island::before,
+html[data-ui-theme="spring-festival"] :is(.dropdown-content, .float-panel)::before,
+html[data-ui-theme="spring-festival"] .banner-link::before {
+	display: none !important;
+}
+
+/* ── 4. 下拉面板：实色底 + 主题描边，去掉白色内高光 ─────────────── */
+html[data-ui-theme="animal-island"] .dropdown-content,
+html[data-ui-theme="animal-island"] body.wallpaper-transparent .dropdown-content {
+	background: var(--ai-paper) !important;
+	border: 2px solid var(--ai-border) !important;
+	box-shadow: 0 6px 0 var(--ai-3d-soft) !important;
+}
+
+html[data-ui-theme="spring-festival"] .dropdown-content,
+html[data-ui-theme="spring-festival"] body.wallpaper-transparent .dropdown-content {
+	background: var(--sf-paper) !important;
+	border: 1.5px solid var(--sf-border-strong) !important;
+	box-shadow:
+		inset 0 0 0 1px color-mix(in oklch, var(--sf-gold-soft) 40%, transparent),
+		0 18px 40px -22px rgb(70 30 15 / 0.55) !important;
+}
+
+/* ── 5. 横幅链接圆按钮：主题实色，不再半透明磨砂 ───────────────── */
+html[data-ui-theme="animal-island"] .banner-link {
+	background: var(--ai-accent) !important;
+	border-color: var(--ai-accent-ink) !important;
+}
+
+html[data-ui-theme="spring-festival"] .banner-link {
+	background: var(--sf-red) !important;
+	border-color: var(--sf-gold-soft) !important;
+}

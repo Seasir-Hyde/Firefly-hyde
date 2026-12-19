@@ -51,6 +51,7 @@
     "@iconify/svelte": "^5.2.4",
     "@iconify/types": "^2.0.0",
     "@iconify/utils": "^3.1.7",
+    "@material/material-color-utilities": "^0.4.0",
     "@mermanjs/node": "0.11.0",
     "@mermanjs/web": "0.11.0",
     "@napi-rs/wasm-runtime": "^1.2.7",
@@ -97,6 +98,7 @@
     "takumi-js": "^2.22.1",
     "three": "^0.186.1",
     "tsx": "^4.23.15",
+    "vanta": "^0.5.24",
     "typescript": "^6.0.3",
     "unist-util-visit": "^5.2.0",
     "wrangler": "^4.166.0"

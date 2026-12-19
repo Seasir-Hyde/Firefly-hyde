@@ -122,7 +122,7 @@ export const zh_CN: Translation = {
 	[Key.noData]: "暂无数据",
 
 	[Key.themeColor]: "主题色相",
-
+	[Key.uiTheme]: "界面主题",
 	[Key.lightMode]: "亮色",
 	[Key.darkMode]: "暗色",
 	[Key.systemMode]: "跟随系统",
@@ -395,6 +395,8 @@ export const zh_CN: Translation = {
 	[Key.wallpaperCarousel]: "壁纸轮播",
 	[Key.wavesAnimation]: "水波纹动画",
 	[Key.gradientTransition]: "渐变过渡",
+	[Key.bubbleEffect]: "冒泡动画",
+	[Key.vantaBackground]: "云海动态背景",
 	[Key.sakuraEffect]: "樱花特效",
 	[Key.effectsSettings]: "特效设置",
 	[Key.overlaySettings]: "透明设置",
@@ -402,6 +404,10 @@ export const zh_CN: Translation = {
 	[Key.overlayBlur]: "背景模糊度",
 	[Key.overlayCardOpacity]: "卡片透明度",
 
+	[Key.liquidGlassSettings]: "液态玻璃",
+	[Key.glassBlur]: "玻璃模糊度",
+	[Key.glassDistortion]: "折射强度",
+	[Key.glassWaveDensity]: "波纹密度",
 	// 设置面板标签
 	[Key.settingsTabAppearance]: "外观",
 	[Key.settingsTabWallpaper]: "壁纸",
@@ -412,6 +418,32 @@ export const zh_CN: Translation = {
 	[Key.cardBorder]: "卡片边框和阴影",
 	[Key.cardFollowTheme]: "卡片跟随主题色",
 
+
+	// 配色风格（Color Style / Color Spec）
+	[Key.colorStyle]: "配色风格",
+	[Key.colorStyleTonalSpot]: "柔和",
+	[Key.colorStyleVibrant]: "鲜艳",
+	[Key.colorStyleContent]: "内容",
+	[Key.colorStyleExpressive]: "表现力",
+	[Key.colorStyleRainbow]: "彩虹",
+	[Key.colorStyleFruitSalad]: "水果沙拉",
+	[Key.colorStyleMonochrome]: "单色",
+	[Key.colorStyleNeutral]: "中性",
+	[Key.colorStyleFidelity]: "保真",
+	[Key.colorSpec]: "配色规范",
+	[Key.colorSpec2021]: "2021",
+	[Key.colorSpec2025]: "2025",
+
+	// 背景纹理（Background Texture）
+	[Key.backgroundTexture]: "背景纹理",
+	[Key.textureOpacity]: "纹理透明度",
+	[Key.texturePresetNone]: "无",
+	[Key.texturePresetStarlight]: "星芒",
+	[Key.texturePresetCyberDots]: "赛博点阵",
+	[Key.texturePresetTopography]: "等高线",
+	[Key.texturePresetGeometric]: "几何",
+	[Key.texturePresetSakura]: "樱花",
+	[Key.texturePresetFu]: "福字底纹",
 	// 导航栏无障碍标签
 	[Key.displaySettings]: "显示设置",
 	[Key.navMenu]: "导航菜单",

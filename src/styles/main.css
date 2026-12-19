@@ -7,10 +7,16 @@
 @import './custom-scrollbar.css';
 @import './tags.css';
 @import './display-settings.css';
+@import './texture.css';
 @import './categories.css';
 @import './mouse.css';
 @import './typewriter-cursor.css';
 @import './layout-base.css';
+@import './themes/animal-island.css';
+@import './themes/spring-festival.css';
+@import './themes/spring-lanterns.css';
+@import './themes/no-glass.css';
+@import './animal-sidebar.css';
 
 @plugin '@tailwindcss/typography';
 
@@ -497,7 +503,10 @@ html {
     }
 
     .dropdown-content {
-        @apply bg-(--card-bg) rounded-(--radius-large) shadow-xl border border-black/5 dark:border-white/10 py-2 min-w-48
+        /* relative：作为玻璃层 ::before 与高亮指示器的定位包含块。
+           top-0 抵消 .float-panel 基类的 top-21 —— 静态定位时 top 不生效，
+           改为 relative 后若不归零会把整个面板推下 84px，导致高亮椭圆与菜单项错位 */
+        @apply relative top-0 bg-(--card-bg) rounded-(--radius-large) shadow-xl border border-black/5 dark:border-white/10 py-2 min-w-48
         opacity-0 translate-y-[-8px] transition-[opacity,translate,background-color,border-color] duration-200 ease-out;
     }
 

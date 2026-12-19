@@ -1,0 +1,191 @@
+/* ==========================================================================
+   春节挂灯笼（顶部一对：春节 / 快乐）
+   --------------------------------------------------------------------------
+   HTML 结构来自 huangwb8/bloghelper 的 deng.css，样式本地化并收进
+   html[data-ui-theme="spring-festival"] 作用域：
+   1. 不依赖外部 CDN，断网也能显示；
+   2. 未启用春节主题时完全不显示（display: none）；
+   3. z-index 压在导航栏之下、横幅之上，避免盖住导航按钮与设置面板；
+   4. 缩放适配窄屏，并尊重 prefers-reduced-motion。
+   ========================================================================== */
+
+/* 默认不显示：只有春节主题才挂上灯笼 */
+.deng-box,
+.deng-box1 {
+	display: none;
+}
+
+html[data-ui-theme="spring-festival"] .deng-box,
+html[data-ui-theme="spring-festival"] .deng-box1 {
+	position: fixed;
+	top: 58px;
+	z-index: 18;
+	display: block;
+	pointer-events: none;
+	transform: scale(1.15);
+	transform-origin: top center;
+}
+
+html[data-ui-theme="spring-festival"] .deng-box {
+	left: -8px;
+}
+
+html[data-ui-theme="spring-festival"] .deng-box1 {
+	right: -8px;
+}
+
+/* 平板收一档，窄屏再收一档，避免遮住横幅标题和导航栏 */
+@media (max-width: 1023px) {
+	html[data-ui-theme="spring-festival"] .deng-box,
+	html[data-ui-theme="spring-festival"] .deng-box1 {
+		transform: scale(0.9);
+	}
+}
+
+@media (max-width: 767px) {
+	html[data-ui-theme="spring-festival"] .deng-box,
+	html[data-ui-theme="spring-festival"] .deng-box1 {
+		top: 54px;
+		transform: scale(0.7);
+	}
+
+	html[data-ui-theme="spring-festival"] .deng-box {
+		left: -20px;
+	}
+
+	html[data-ui-theme="spring-festival"] .deng-box1 {
+		right: -20px;
+	}
+}
+
+html[data-ui-theme="spring-festival"] .deng {
+	position: relative;
+	width: 120px;
+	height: 90px;
+	margin: 50px;
+	background: rgb(216 0 15 / 0.86);
+	border-radius: 50%;
+	transform-origin: 50% -100px;
+	animation: sf-deng-swing 3s infinite ease-in-out;
+	box-shadow: -5px 5px 50px 4px rgb(250 108 0 / 0.6);
+}
+
+html[data-ui-theme="spring-festival"] .deng-box1 .deng {
+	animation-duration: 5s;
+}
+
+html[data-ui-theme="spring-festival"] .deng-a {
+	width: 100px;
+	height: 90px;
+	margin: 12px 8px 8px 10px;
+	background: rgb(216 0 15 / 0.1);
+	border: 2px solid #dc8f03;
+	border-radius: 50%;
+}
+
+html[data-ui-theme="spring-festival"] .deng-b {
+	width: 45px;
+	height: 90px;
+	margin: -2px 8px 8px 26px;
+	background: rgb(216 0 15 / 0.1);
+	border: 2px solid #dc8f03;
+	border-radius: 50%;
+}
+
+html[data-ui-theme="spring-festival"] .xian {
+	position: absolute;
+	top: -20px;
+	left: 60px;
+	width: 2px;
+	height: 20px;
+	background: #dc8f03;
+}
+
+html[data-ui-theme="spring-festival"] .shui-a {
+	position: relative;
+	width: 5px;
+	height: 20px;
+	margin: -5px 0 0 59px;
+	background: #ffa500;
+	border-radius: 0 0 5px 5px;
+	transform-origin: 50% -45px;
+	animation: sf-deng-swing 4s infinite ease-in-out;
+}
+
+html[data-ui-theme="spring-festival"] .shui-b {
+	position: absolute;
+	top: 14px;
+	left: -2px;
+	width: 10px;
+	height: 10px;
+	background: #dc8f03;
+	border-radius: 50%;
+}
+
+html[data-ui-theme="spring-festival"] .shui-c {
+	position: absolute;
+	top: 18px;
+	left: -2px;
+	width: 10px;
+	height: 35px;
+	background: #ffa500;
+	border-radius: 0 0 0 5px;
+}
+
+/* 灯笼上下金箍 */
+html[data-ui-theme="spring-festival"] .deng::before,
+html[data-ui-theme="spring-festival"] .deng::after {
+	position: absolute;
+	display: block;
+	width: 60px;
+	height: 12px;
+	content: " ";
+	border: solid 1px #dc8f03;
+	background: linear-gradient(to right, #dc8f03, #ffa500, #dc8f03, #ffa500, #dc8f03);
+	z-index: 999;
+}
+
+html[data-ui-theme="spring-festival"] .deng::before {
+	top: -7px;
+	left: 29px;
+	border-radius: 5px 5px 0 0;
+}
+
+html[data-ui-theme="spring-festival"] .deng::after {
+	bottom: -7px;
+	left: 30px;
+	margin-left: 0;
+	border-radius: 0 0 5px 5px;
+}
+
+html[data-ui-theme="spring-festival"] .deng-t {
+	width: 25px;
+	margin: 0 auto;
+	font-family: "华文行楷", "STXingkai", "楷体", "KaiTi", Arial, sans-serif;
+	font-size: 1.5rem;
+	font-weight: bold;
+	line-height: 42px;
+	color: #ffa500;
+	text-align: center;
+	text-shadow: 0 1px 3px rgb(80 12 4 / 0.55);
+}
+
+@keyframes sf-deng-swing {
+	0% {
+		transform: rotate(-10deg);
+	}
+	50% {
+		transform: rotate(10deg);
+	}
+	100% {
+		transform: rotate(-10deg);
+	}
+}
+
+/* 减少动效偏好：灯笼静止悬挂 */
+@media (prefers-reduced-motion: reduce) {
+	html[data-ui-theme="spring-festival"] .deng,
+	html[data-ui-theme="spring-festival"] .shui-a {
+		animation: none;
+	}
+}

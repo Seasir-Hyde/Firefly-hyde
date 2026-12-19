@@ -1,0 +1,202 @@
+---
+// 壁纸底部冒泡动画
+//
+// 参考 CodePen「CSS Gooey footer」(z- / zYxdRQy)：底部一条色带，气泡从带子里
+// 冒出来、升到一定高度后缩成 0 消失。气泡离开液面时会和色带拉丝粘连——
+// 那不是圆角做的，而是 SVG 的 alpha 阈值滤镜：feGaussianBlur 把相邻的圆糊在
+// 一起，feColorMatrix 再把 alpha 拉成硬边，两团靠近就融成一个；
+// feComposite atop 把原始色块盖回去，保证颜色是实的而不是半透明雾。
+//
+// 配色跟水波纹一致（--page-bg），两者在横幅底部接成一片。
+import { backgroundWallpaper } from "@/config";
+
+const cfg = backgroundWallpaper.common?.bubbles;
+const enabled = cfg?.enable ?? false;
+const count = Math.max(6, cfg?.count ?? 24);
+
+// 固定种子的伪随机：同一版本构建出来的分布稳定，不会每次刷新换一批
+function seeded(seed: number): () => number {
+	let s = seed;
+	return () => {
+		s = (s * 1664525 + 1013904223) % 4294967296;
+		return s / 4294967296;
+	};
+}
+
+const rnd = seeded(20261108);
+
+// 尺寸 / 上升高度 / 水平位置 / 周期 / 延迟，取值范围沿用原 pen
+const bubbles = Array.from({ length: count }, () => ({
+	size: (2 + rnd() * 4).toFixed(2),
+	distance: (6 + rnd() * 4).toFixed(2),
+	position: (-5 + rnd() * 110).toFixed(1),
+	time: (2 + rnd() * 2).toFixed(2),
+	delay: -(2 + rnd() * 2).toFixed(2),
+}));
+---
+
+{
+	cfg && (
+		<>
+			<div
+				id="wallpaper-liquid"
+				class="bubble-field"
+				data-enabled={String(enabled)}
+				aria-hidden="true"
+			>
+				<div class="bubble-field__surface">
+					{bubbles.map((b) => (
+						<span
+							class="bubble-field__bubble"
+							style={`--size:${b.size}rem;--distance:${b.distance}rem;--position:${b.position}%;--time:${b.time}s;--delay:${b.delay}s`}
+						/>
+					))}
+				</div>
+			</div>
+
+			{/* goo 滤镜定义：尺寸为 0，只给上面那层引用 */}
+			<svg class="bubble-field__defs" aria-hidden="true" focusable="false">
+				<defs>
+					{/* 滤镜区域要放大，否则升到 10rem 高的气泡会被 region 裁掉 */}
+					<filter
+						id="bubble-blob"
+						x="-20%"
+						y="-1500%"
+						width="140%"
+						height="3100%"
+						color-interpolation-filters="sRGB"
+					>
+						<feGaussianBlur in="SourceGraphic" stdDeviation="10" result="blur" />
+						<feColorMatrix
+							in="blur"
+							mode="matrix"
+							values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 19 -9"
+							result="blob"
+						/>
+						<feComposite in="SourceGraphic" in2="blob" operator="atop" />
+					</filter>
+				</defs>
+			</svg>
+		</>
+	)
+}
+
+<style>
+	.bubble-field {
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		height: 1rem;
+		pointer-events: none;
+		/* 与水波纹同色：波浪画布填的就是 --page-bg，两者在底部接成一片 */
+		--bubble-color: var(--page-bg, #f8f9fe);
+		transition: opacity 0.35s ease;
+	}
+
+	/* 底部那条「液面」。气泡是它的子元素，才会被同一层滤镜一起融合 */
+	.bubble-field__surface {
+		position: absolute;
+		inset: 0;
+		background: var(--bubble-color);
+		filter: url("#bubble-blob");
+	}
+
+	.bubble-field__bubble {
+		position: absolute;
+		left: var(--position, 50%);
+		background: var(--bubble-color);
+		border-radius: 100%;
+		transform: translate(-50%, 100%);
+		animation:
+			bubble-field-size var(--time, 4s) ease-in infinite var(--delay, 0s),
+			bubble-field-move var(--time, 4s) ease-in infinite var(--delay, 0s);
+	}
+
+	@keyframes bubble-field-size {
+		0%,
+		75% {
+			width: var(--size, 4rem);
+			height: var(--size, 4rem);
+		}
+		100% {
+			width: 0;
+			height: 0;
+		}
+	}
+
+	@keyframes bubble-field-move {
+		0% {
+			bottom: -4rem;
+		}
+		100% {
+			bottom: var(--distance, 10rem);
+		}
+	}
+
+	.bubble-field__defs {
+		position: absolute;
+		width: 0;
+		height: 0;
+		overflow: hidden;
+		pointer-events: none;
+	}
+
+	/* 设置面板关掉：整块收起，连滤镜计算一起停掉 */
+	.bubble-field.is-off {
+		opacity: 0;
+		visibility: hidden;
+	}
+
+	/* 滚出视口或标签页隐藏时暂停 */
+	.bubble-field.is-paused .bubble-field__bubble {
+		animation-play-state: paused;
+	}
+
+	/* 尊重「减少动态效果」：只留底部那条液面，不起泡 */
+	@media (prefers-reduced-motion: reduce) {
+		.bubble-field__bubble {
+			animation: none;
+			opacity: 0;
+		}
+	}
+</style>
+
+<script>
+	function setup(): void {
+		const field = document.getElementById("wallpaper-liquid");
+		if (!field || field.dataset.ready === "true") return;
+		field.dataset.ready = "true";
+
+		const stored = localStorage.getItem("bubbleEnabled");
+		const defaultOn = field.dataset.enabled === "true";
+
+		const apply = (value: boolean): void => {
+			field.classList.toggle("is-off", !value);
+			document.documentElement.setAttribute(
+				"data-bubble-enabled",
+				String(value),
+			);
+		};
+
+		apply(stored === null ? defaultOn : stored === "true");
+
+		window.addEventListener("bubbleToggle", (event: Event) => {
+			const detail = (event as CustomEvent<{ enabled?: boolean }>).detail;
+			apply(Boolean(detail?.enabled));
+		});
+
+		// 壁纸不在视口里 / 标签页隐藏时暂停，省电
+		new IntersectionObserver((entries) => {
+			const visible = entries.some((e) => e.isIntersecting);
+			field.classList.toggle("is-paused", !visible || document.hidden);
+		}).observe(field);
+
+		document.addEventListener("visibilitychange", () => {
+			field.classList.toggle("is-paused", document.hidden);
+		});
+	}
+
+	setup();
+	document.addEventListener("astro:page-load", setup);
+</script>

@@ -26,6 +26,36 @@ ChronoFrame 是一个可以自行部署的照片画廊。上传照片后，应�
 
 在线演示：[https://photo.seasir.top/](https://photo.seasir.top/)
 
+## 部署前建议
+1. 用阿里云镜像源重新安装（推荐）
+```bash
+# 1. 清理冲突包
+for pkg in docker.io docker-doc docker-compose docker-compose-v2 podman-docker containerd runc; do apt-get remove -y $pkg; done
+
+# 2. 安装依赖
+apt-get update && apt-get install -y ca-certificates curl gnupg
+
+# 3. 添加阿里云镜像的 Docker GPG 密钥
+install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://mirrors.aliyun.com/docker-ce/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+chmod a+r /etc/apt/keyrings/docker.asc
+
+# 4. 添加阿里云镜像的 Docker 软件源
+echo \
+  "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://mirrors.aliyun.com/docker-ce/linux/ubuntu \
+  $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | \
+  tee /etc/apt/sources.list.d/docker.list > /dev/null
+
+# 5. 更新并安装 Docker Engine + Compose 插件
+apt-get update
+apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+```
+
+2. 验证：
+   ```bash
+   docker --version
+   docker compose version
+
 ## 🐳 部署（推荐）
 
 ### Docker Compose部署
@@ -43,25 +73,26 @@ mkdir chronoframe && cd chronoframe
 ```yaml
 services:
   chronoframe:
-    image: ghcr.io/hoshinosuzumi/chronoframe:latest
+    image: ghcr.nju.edu.cn/hoshinosuzumi/chronoframe:latest
     container_name: chronoframe
     restart: unless-stopped
     ports:
       - '3000:3000'
     volumes:
       - ./data:/app/data
+
 ```
 
 - 启动容器
 
 ```sh
-docker-compose up -d
+docker compose up -d
 ```
 
 - 查看运行状态
 
 ```sh
-docker-compose ps
+docker compose ps
 ```
 
 ### Docker 命令直接部署
@@ -76,6 +107,9 @@ docker run -d \
 ```
 
 ## 访问
+:::tip
+记得把安全规则端口 3000 放行，否则无法访问
+:::
 - 容器启动后，访问 `http://你的服务器IP:3000` 进入安装向导
 - 输入管理员邮箱，设置管理员密码，确认密码
 
@@ -85,17 +119,24 @@ docker run -d \
 
 ## 配置反代
 
-- 配置反向代理以便于通过域名访问，进入[极目Linux桌面](https://www.gm.cn/)找到站点管理器，`创建反向代理站点`
+- 配置反向代理以便于通过域名访问，进入[极目Linux桌面](https://www.gm.cn/)找到`Nginx站点管理器`，`新建站点`类型选择`反向代理`，目标代理地址：`http://127.0.0.1:3000`
 
-- 输入站点名称，填写域名 例如：`photo.seasir.top`，端口：`443`，SSL 开关：`开启`，目标代理地址：填写 `http://127.0.0.1:3000`，其他默认即可
+![](https://resource-ai.helplook.net/docker_production/qkknm3s7/article/xik3H9Oz/image.png)
 
-![](https://resource-ai.helplook.net/docker_production/qkknm3s7/article/xik3H9Oz/image_6af82247b2708.png)
+- 输入站点名称，填写域名 例如：`photo.seasir.top`，端口：`443`
+![](https://resource-ai.helplook.net/docker_production/qkknm3s7/article/xik3H9Oz/image_5f077b1f6968.png)
+
+- 完善站点名称，其他模式即可
+![](https://resource-ai.helplook.net/docker_production/qkknm3s7/article/xik3H9Oz/image_cbeba1e71f8d.png)
+
+- 进入编辑页面
+
+![](https://resource-ai.helplook.net/docker_production/qkknm3s7/article/xik3H9Oz/image_59b26cbc5df8.png)
 
 ## 证书管理
 
-- 证书申请教程可以参考[AllinSSL](https://teek.seasir.top/Tool/AllinSSL)
-
-- 将AllinSSL证书管理的`证书内容（PEM）`和`私钥内容（PEM）`上传到极目Linux桌面，配置 SSL 证书，重启站点
+- 进入`证书管理`-`申请证书`-`填写域名或者泛域名`,按要求去域名托管平台进行DNS验证即可
+![](https://resource-ai.helplook.net/docker_production/qkknm3s7/article/xik3H9Oz/image_ddcc4aed8a86.png)
 
 ## 常见问题
 

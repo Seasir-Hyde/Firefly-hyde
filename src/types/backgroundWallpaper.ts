@@ -61,6 +61,11 @@ export type BackgroundWallpaperConfig = {
 				  }; // 是否启用渐变过渡，支持布尔值或分别设置桌面端和移动端，默认true（水波纹关闭时自动生效）
 			height?: string; // 渐变高度，默认 "30vh"
 		};
+		// 壁纸底部冒泡动画：气泡从底部液面冒出，离开时与液面粘连融合
+		bubbles?: {
+			enable: boolean; // 默认是否开启（设置面板「壁纸」里可实时切换）
+			count?: number; // 气泡数量，每个都是独立动画且参与滤镜融合，不宜太多
+		};
 	};
 
 	// Banner模式特有配置

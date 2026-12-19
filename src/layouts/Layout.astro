@@ -23,12 +23,15 @@ import BrowserChrome from "@/components/layout/BrowserChrome.astro";
 import {
 	analyticsConfig,
 	backgroundWallpaper,
+	colorSchemeConfig,
 	displaySettingsConfig,
 	expressiveCodeConfig,
 	musicPlayerConfig,
 	navbarMode,
 	profileConfig,
 	siteConfig,
+	textureConfig,
+	uiThemeConfig,
 } from "@/config";
 import {
 	BANNER_HEIGHT,
@@ -202,7 +205,7 @@ const isLocalPreview =
 ---
 
 <!doctype html>
-<html lang={siteLang} class="bg-(--page-bg) text-[14px] md:text-[16px]" data-wallpaper-mode={backgroundWallpaper.mode} data-fullscreen-layout={fullscreenLayout} data-has-wallpaper={hasWallpaper ? "" : undefined} data-tag-style={siteConfig.tagStyle ?? "pill"} data-category-style={siteConfig.categoryStyle ?? "rectangle"} data-card-decoration="flat">
+<html lang={siteLang} class="bg-(--page-bg) text-[14px] md:text-[16px]" data-wallpaper-mode={backgroundWallpaper.mode} data-fullscreen-layout={fullscreenLayout} data-has-wallpaper={hasWallpaper ? "" : undefined} data-tag-style={siteConfig.tagStyle ?? "pill"} data-category-style={siteConfig.categoryStyle ?? "rectangle"} data-card-decoration="flat" data-ui-theme={uiThemeConfig.enable ? uiThemeConfig.default : undefined}>
   <head>
     <meta charset="UTF-8" />
     <style is:inline>
@@ -435,6 +438,14 @@ const isLocalPreview =
         baseUrl: import.meta.env.BASE_URL,
         cardTransparentOpacity: backgroundWallpaper.overlay?.cardOpacity ?? 0.6,
         fullscreenLayout,
+        schemeEnabled: colorSchemeConfig.enable,
+        defaultColorStyle: colorSchemeConfig.defaultStyle,
+        defaultColorSpec: colorSchemeConfig.defaultSpec,
+        textureEnabled: textureConfig.enable,
+        defaultTexturePreset: textureConfig.defaultPreset,
+        defaultTextureOpacity: textureConfig.defaultOpacity,
+        uiThemeEnabled: uiThemeConfig.enable,
+        defaultUiTheme: uiThemeConfig.default,
       }}
     >
       // 主题初始化 - 与setting-utils.ts保持一致
@@ -485,6 +496,72 @@ const isLocalPreview =
       // 首帧先匹配深浅背景，BrowserChrome 随后同步实际计算后的主题底色。
       const browserThemeMeta = document.querySelector('meta[name="theme-color"]');
       if (browserThemeMeta) browserThemeMeta.setAttribute("content", `hsl(${hue} 12% ${document.documentElement.classList.contains("dark") ? "10%" : "96%"})`);
+
+      // 界面主题（UI Theme）：决定整套设计语言，与明暗模式正交。
+      // 首帧就落到 <html data-ui-theme>，避免「先原生样式 → 再切换」的闪烁。
+      (function applyUiTheme() {
+        if (!uiThemeEnabled) return;
+        const KNOWN_UI_THEMES = ["firefly", "animal-island", "spring-festival"];
+        let theme = defaultUiTheme;
+        try {
+          const saved = localStorage.getItem("ui-theme");
+          if (saved && KNOWN_UI_THEMES.includes(saved)) theme = saved;
+        } catch {
+          // 隐私模式下 localStorage 不可读，退回默认主题
+        }
+        document.documentElement.dataset.uiTheme = theme;
+      })();
+
+      // Color Style / Color Spec：回放上次生成的 M3 配色。
+      // 配色计算依赖 @material/material-color-utilities（体积大），不能塞进首帧内联脚本，
+      // 因此运行时把它写入 localStorage 的 mc-scheme-cache；这里只做「签名校验 + 回放」。
+      (function applyCachedColorScheme() {
+        if (!schemeEnabled) return;
+        // 自带完整色板的主题：跳过 M3 配色回放，否则内联变量会盖掉主题色板
+        if (["animal-island", "spring-festival"].includes(document.documentElement.dataset.uiTheme || "")) return;
+        try {
+          const raw = localStorage.getItem("mc-scheme-cache");
+          if (!raw) return;
+          const cached = JSON.parse(raw);
+          const style = localStorage.getItem("mc-style") || defaultColorStyle;
+          const spec = localStorage.getItem("mc-spec") || defaultColorSpec;
+          const signature =
+            style + "|" + spec + "|" + (isDark ? "dark" : "light") + "|" + (Number.parseFloat(hue) || 0);
+          if (cached?.sig !== signature || !cached.vars) return;
+          for (const [name, value] of Object.entries(cached.vars)) {
+            document.documentElement.style.setProperty(name, value);
+          }
+        } catch {
+          // 缓存损坏/不可读：退化为运行时计算，仅多一次重算
+        }
+      })();
+
+      // Background Texture：首帧直接落到 <html> 的 data-texture-preset，
+      // 避免刷新时「先无纹理 → 再弹出纹理」的闪烁。
+      (function applyInitialTexture() {
+        if (!textureEnabled) return;
+        try {
+          let preset = localStorage.getItem("texture-preset") || defaultTexturePreset;
+          // 福字纹样只属于春节主题，其他主题下退回「无」
+          if (
+            preset === "fu" &&
+            document.documentElement.dataset.uiTheme !== "spring-festival"
+          ) {
+            preset = "none";
+          }
+          document.documentElement.dataset.texturePreset = preset;
+          const opacity = Number.parseFloat(
+            localStorage.getItem("texture-opacity") || "",
+          );
+          document.documentElement.style.setProperty(
+            "--texture-opacity",
+            String(Number.isFinite(opacity) ? opacity : defaultTextureOpacity),
+          );
+        } catch {
+          document.documentElement.dataset.texturePreset = defaultTexturePreset;
+        }
+      })();
+
 
       // 设置卡片透明度（全屏透明模式下使用），优先使用用户自定义值
       const storedCardOpacity = localStorage.getItem("overlayCardOpacity");
@@ -681,6 +758,29 @@ const isLocalPreview =
 
     <!-- GitHub 卡片客户端实时补全（forks/stars） -->
     <GithubCardManager />
+
+    <!-- 背景纹理画布：底色由 src/styles/texture.css 按 data-texture-preset 决定 -->
+    <div id="m3e-texture-canvas" aria-hidden="true"></div>
+
+    <!-- 春节挂灯笼：仅 spring-festival 主题显示，样式见 src/styles/themes/spring-lanterns.css -->
+    <div class="deng-box" aria-hidden="true">
+      <div class="deng">
+        <div class="xian"></div>
+        <div class="deng-a">
+          <div class="deng-b"><div class="deng-t">春节</div></div>
+        </div>
+        <div class="shui shui-a"><div class="shui-c"></div><div class="shui-b"></div></div>
+      </div>
+    </div>
+    <div class="deng-box1" aria-hidden="true">
+      <div class="deng">
+        <div class="xian"></div>
+        <div class="deng-a">
+          <div class="deng-b"><div class="deng-t">快乐</div></div>
+        </div>
+        <div class="shui shui-a"><div class="shui-c"></div><div class="shui-b"></div></div>
+      </div>
+    </div>
 </body>
 </html>
 

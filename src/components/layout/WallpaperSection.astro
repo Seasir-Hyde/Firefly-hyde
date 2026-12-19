@@ -2,9 +2,11 @@
 import ImageWrapper from "@/components/common/ImageWrapper.astro";
 import ScrollDownIndicator from "@/components/controls/ScrollDownIndicator.astro";
 import BackgroundPlayer from "@/components/features/BackgroundPlayer.astro";
+import BubbleEffect from "@/components/features/BubbleEffect.astro";
+import VantaBackground from "@/components/features/VantaBackground.astro";
 import BannerHomeTextOverlay from "@/components/layout/BannerHomeTextOverlay.astro";
 import BannerPostMetaOverlay from "@/components/layout/BannerPostMetaOverlay.astro";
-import { backgroundWallpaper } from "@/config";
+import { backgroundWallpaper, vantaBackground } from "@/config";
 import type {
 	BannerPostMeta,
 	BannerVisibilityState,
@@ -19,6 +21,8 @@ interface Props {
 }
 
 const { state, backgroundImages, title, bannerPostMeta } = Astro.props;
+// 启用 Vanta 动态背景时，壁纸区域改由 WebGL 渲染，不再加载静态图片
+const useVanta = vantaBackground.enable;
 const wallpaperPosition = state.isFullscreenMode
 	? (backgroundWallpaper.fullscreen?.position ??
 		backgroundWallpaper.banner?.position)
@@ -575,8 +579,13 @@ const wallpaperPosition = state.isFullscreenMode
         <BackgroundPlayer playerUrl={backgroundWallpaper.src.playerUrl} playerMode={backgroundWallpaper.common?.playerMode ?? "order"} />
     )}
 
+    <!-- 云海动态背景：压在壁纸图之上、遮罩与横幅文字之下；关闭时自然回落到壁纸图 -->
+    {useVanta && <VantaBackground />}
+
     <div id="banner-dim-container" class="absolute inset-0 z-10 pointer-events-none">
         {state.showBannerDim && <div class="banner-dim-overlay absolute inset-0" style={`background: rgba(0, 0, 0, ${state.dimOpacity})`}></div>}
+        <!-- 液体气泡特效：压在壁纸图之上、横幅文字（z-20）之下 -->
+        <BubbleEffect />
     </div>
 
     <div id="banner-overlay-container" class="absolute inset-0 z-20 pointer-events-none transition-swup-fade">    <!-- Home page text overlay - 始终渲染以便切换模式时控制显示 -->

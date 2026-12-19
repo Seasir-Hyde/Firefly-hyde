@@ -99,6 +99,7 @@ enum I18nKey {
 	musicCloseFloatingLyrics = "musicCloseFloatingLyrics",
 
 	themeColor = "themeColor",
+	uiTheme = "uiTheme",
 
 	lightMode = "lightMode",
 	darkMode = "darkMode",
@@ -391,12 +392,20 @@ enum I18nKey {
 	wallpaperCarousel = "wallpaperCarousel",
 	wavesAnimation = "wavesAnimation",
 	gradientTransition = "gradientTransition",
+	bubbleEffect = "bubbleEffect",
+	vantaBackground = "vantaBackground",
 	sakuraEffect = "sakuraEffect",
 	effectsSettings = "effectsSettings",
 	overlaySettings = "overlaySettings",
 	overlayOpacity = "overlayOpacity",
 	overlayBlur = "overlayBlur",
 	overlayCardOpacity = "overlayCardOpacity",
+
+	// 液态玻璃
+	liquidGlassSettings = "liquidGlassSettings",
+	glassBlur = "glassBlur",
+	glassDistortion = "glassDistortion",
+	glassWaveDensity = "glassWaveDensity",
 
 	// 设置面板标签
 	settingsTabAppearance = "settingsTabAppearance",
@@ -407,6 +416,32 @@ enum I18nKey {
 	cardSettings = "cardSettings",
 	cardBorder = "cardBorder",
 	cardFollowTheme = "cardFollowTheme",
+
+	// 配色风格（Color Style / Color Spec）
+	colorStyle = "colorStyle",
+	colorStyleTonalSpot = "colorStyleTonalSpot",
+	colorStyleVibrant = "colorStyleVibrant",
+	colorStyleContent = "colorStyleContent",
+	colorStyleExpressive = "colorStyleExpressive",
+	colorStyleRainbow = "colorStyleRainbow",
+	colorStyleFruitSalad = "colorStyleFruitSalad",
+	colorStyleMonochrome = "colorStyleMonochrome",
+	colorStyleNeutral = "colorStyleNeutral",
+	colorStyleFidelity = "colorStyleFidelity",
+	colorSpec = "colorSpec",
+	colorSpec2021 = "colorSpec2021",
+	colorSpec2025 = "colorSpec2025",
+
+	// 背景纹理（Background Texture）
+	backgroundTexture = "backgroundTexture",
+	textureOpacity = "textureOpacity",
+	texturePresetNone = "texturePresetNone",
+	texturePresetStarlight = "texturePresetStarlight",
+	texturePresetCyberDots = "texturePresetCyberDots",
+	texturePresetTopography = "texturePresetTopography",
+	texturePresetGeometric = "texturePresetGeometric",
+	texturePresetSakura = "texturePresetSakura",
+	texturePresetFu = "texturePresetFu",
 
 	// 导航栏无障碍标签
 	displaySettings = "displaySettings",

@@ -125,7 +125,7 @@ export const en: Translation = {
 	[Key.noData]: "No data yet",
 
 	[Key.themeColor]: "Theme Color",
-
+	[Key.uiTheme]: "Interface Theme",
 	[Key.lightMode]: "Light",
 	[Key.darkMode]: "Dark",
 	[Key.systemMode]: "System",
@@ -405,6 +405,8 @@ export const en: Translation = {
 	[Key.wallpaperCarousel]: "Wallpaper Carousel",
 	[Key.wavesAnimation]: "Waves Animation",
 	[Key.gradientTransition]: "Gradient Transition",
+	[Key.bubbleEffect]: "Bubbling Animation",
+	[Key.vantaBackground]: "Cloud Background",
 	[Key.sakuraEffect]: "Sakura Effect",
 	[Key.effectsSettings]: "Effects Settings",
 	[Key.overlaySettings]: "Transparency Settings",
@@ -412,6 +414,10 @@ export const en: Translation = {
 	[Key.overlayBlur]: "Background Blur",
 	[Key.overlayCardOpacity]: "Card Opacity",
 
+	[Key.liquidGlassSettings]: "Liquid Glass",
+	[Key.glassBlur]: "Glass Blur",
+	[Key.glassDistortion]: "Refraction Strength",
+	[Key.glassWaveDensity]: "Wave Density",
 	// Settings Panel Tabs
 	[Key.settingsTabAppearance]: "Appearance",
 	[Key.settingsTabWallpaper]: "Wallpaper",
@@ -422,6 +428,32 @@ export const en: Translation = {
 	[Key.cardBorder]: "Card Border & Shadow",
 	[Key.cardFollowTheme]: "Card Follow Theme Color",
 
+
+	// 配色风格（Color Style / Color Spec）
+	[Key.colorStyle]: "Color style",
+	[Key.colorStyleTonalSpot]: "Tonal spot",
+	[Key.colorStyleVibrant]: "Vibrant",
+	[Key.colorStyleContent]: "Content",
+	[Key.colorStyleExpressive]: "Expressive",
+	[Key.colorStyleRainbow]: "Rainbow",
+	[Key.colorStyleFruitSalad]: "Fruit salad",
+	[Key.colorStyleMonochrome]: "Monochrome",
+	[Key.colorStyleNeutral]: "Neutral",
+	[Key.colorStyleFidelity]: "Fidelity",
+	[Key.colorSpec]: "Color spec",
+	[Key.colorSpec2021]: "2021",
+	[Key.colorSpec2025]: "2025",
+
+	// 背景纹理（Background Texture）
+	[Key.backgroundTexture]: "Background texture",
+	[Key.textureOpacity]: "Texture opacity",
+	[Key.texturePresetNone]: "None",
+	[Key.texturePresetStarlight]: "Starlight",
+	[Key.texturePresetCyberDots]: "Cyber dots",
+	[Key.texturePresetTopography]: "Topography",
+	[Key.texturePresetGeometric]: "Geometric",
+	[Key.texturePresetSakura]: "Sakura",
+	[Key.texturePresetFu]: "Fu Pattern",
 	// Navigation accessibility labels
 	[Key.displaySettings]: "Display Settings",
 	[Key.navMenu]: "Navigation Menu",

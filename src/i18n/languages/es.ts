@@ -121,7 +121,7 @@ export const es: Translation = {
 	[Key.noData]: "Aún no hay datos",
 
 	[Key.themeColor]: "Color del tema",
-
+	[Key.uiTheme]: "Tema de la interfaz",
 	[Key.lightMode]: "Claro",
 	[Key.darkMode]: "Oscuro",
 	[Key.systemMode]: "Sistema",
@@ -401,6 +401,8 @@ export const es: Translation = {
 	[Key.wallpaperCarousel]: "Carrusel de fondos",
 	[Key.wavesAnimation]: "Animación de olas",
 	[Key.gradientTransition]: "Transición degradada",
+	[Key.bubbleEffect]: "Animación de burbujas",
+	[Key.vantaBackground]: "Fondo de nubes",
 	[Key.sakuraEffect]: "Efecto sakura",
 	[Key.effectsSettings]: "Ajustes de efectos",
 	[Key.overlaySettings]: "Ajustes de transparencia",
@@ -408,6 +410,10 @@ export const es: Translation = {
 	[Key.overlayBlur]: "Desenfoque del fondo",
 	[Key.overlayCardOpacity]: "Opacidad de las tarjetas",
 
+	[Key.liquidGlassSettings]: "Liquid Glass",
+	[Key.glassBlur]: "Glass Blur",
+	[Key.glassDistortion]: "Refraction Strength",
+	[Key.glassWaveDensity]: "Wave Density",
 	// Settings Panel Tabs
 	[Key.settingsTabAppearance]: "Apariencia",
 	[Key.settingsTabWallpaper]: "Fondo",
@@ -418,6 +424,32 @@ export const es: Translation = {
 	[Key.cardBorder]: "Borde y sombra de tarjetas",
 	[Key.cardFollowTheme]: "Tarjetas con el color del tema",
 
+
+	// 配色风格（Color Style / Color Spec）
+	[Key.colorStyle]: "Estilo de color",
+	[Key.colorStyleTonalSpot]: "Tonal",
+	[Key.colorStyleVibrant]: "Vívido",
+	[Key.colorStyleContent]: "Contenido",
+	[Key.colorStyleExpressive]: "Expresivo",
+	[Key.colorStyleRainbow]: "Arcoíris",
+	[Key.colorStyleFruitSalad]: "Ensalada de frutas",
+	[Key.colorStyleMonochrome]: "Monocromo",
+	[Key.colorStyleNeutral]: "Neutral",
+	[Key.colorStyleFidelity]: "Fidelidad",
+	[Key.colorSpec]: "Especificación de color",
+	[Key.colorSpec2021]: "2021",
+	[Key.colorSpec2025]: "2025",
+
+	// 背景纹理（Background Texture）
+	[Key.backgroundTexture]: "Textura de fondo",
+	[Key.textureOpacity]: "Opacidad de la textura",
+	[Key.texturePresetNone]: "Ninguna",
+	[Key.texturePresetStarlight]: "Luz de estrellas",
+	[Key.texturePresetCyberDots]: "Puntos ciber",
+	[Key.texturePresetTopography]: "Topografía",
+	[Key.texturePresetGeometric]: "Geométrica",
+	[Key.texturePresetSakura]: "Sakura",
+	[Key.texturePresetFu]: "Patrón Fu",
 	// Post List Layout
 	[Key.postListLayout]: "Diseño de la lista de entradas",
 	[Key.postListLayoutList]: "Lista",

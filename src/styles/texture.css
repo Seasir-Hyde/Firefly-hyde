@@ -1,0 +1,159 @@
+/* ============================================================
+ * Background Texture（背景纹理）
+ * 移植自 Shirone 主题（https://shirone.mysqil.com/），6 个预设：
+ * none / starlight / cyber-dots / topography / geometric / sakura
+ *
+ * 实现方式：一个固定的全屏 div#m3e-texture-canvas，
+ * 底色是主题色渐变（--primary/--secondary/--tertiary），
+ * 再用内联 SVG data URI 做 mask-image 抠出图案。
+ * 全部为纯 CSS，零额外网络请求。
+ *
+ * 开关与选择由 html 上的 data-texture-preset 属性控制，
+ * 透明度由 --texture-opacity 控制（默认 0.12）。
+ * 运行时写入见 src/utils/color-scheme-utils.ts 的 applyTexture()。
+ * ============================================================ */
+/* 说明：Firefly 把页面底色 bg-(--page-bg) 画在 <html> 上，
+ * 按 CSS 绘制顺序，根元素背景之后才轮到负 z-index 的子元素，
+ * 所以 z-index:-1 正好落在「页面底色之上、正文内容之下」，
+ * 无需给内容层加 isolation 或调整层级。 */
+html[data-texture-preset]:not([data-texture-preset="none"]) #m3e-texture-canvas {
+	position: fixed;
+	inset: 0;
+	pointer-events: none;
+	z-index: -1;
+	opacity: var(--texture-opacity, 0.12);
+	will-change: opacity, transform;
+	transform: translateZ(0);
+	transition: opacity var(--duration-slower, 300ms) var(--ease-standard, ease);
+}
+
+/* 00. None — 关闭纹理（完全脱离渲染树，零绘制开销） */
+html[data-texture-preset="none"] #m3e-texture-canvas {
+	display: none !important;
+	opacity: 0 !important;
+	background: none !important;
+	-webkit-mask-image: none !important;
+	mask-image: none !important;
+	animation: none !important;
+	pointer-events: none !important;
+}
+
+/* 01. Starlight — 二次元星芒与呼吸微光 */
+html[data-texture-preset="starlight"] #m3e-texture-canvas {
+	background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 50%, var(--tertiary) 100%);
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cpath d='M35 20 Q35 32 23 32 Q35 32 35 44 Q35 32 47 32 Q35 32 35 20 Z' fill='black' opacity='0.9'/%3E%3Cpath d='M105 85 Q105 93 97 93 Q105 93 105 101 Q105 93 113 93 Q105 93 105 85 Z' fill='black' opacity='0.75'/%3E%3Cpath d='M95 30 L95 42 M89 36 L101 36' stroke='black' stroke-width='1.5' stroke-linecap='round' opacity='0.8'/%3E%3Cpath d='M30 100 L30 110 M25 105 L35 105' stroke='black' stroke-width='1.2' stroke-linecap='round' opacity='0.7'/%3E%3Ccircle cx='70' cy='65' r='3.5' fill='black' opacity='0.6'/%3E%3Ccircle cx='120' cy='25' r='2' fill='black' opacity='0.5'/%3E%3Ccircle cx='15' cy='70' r='2' fill='black' opacity='0.5'/%3E%3Ccircle cx='60' cy='125' r='2.5' fill='black' opacity='0.5'/%3E%3C/svg%3E");
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cpath d='M35 20 Q35 32 23 32 Q35 32 35 44 Q35 32 47 32 Q35 32 35 20 Z' fill='black' opacity='0.9'/%3E%3Cpath d='M105 85 Q105 93 97 93 Q105 93 105 101 Q105 93 113 93 Q105 93 105 85 Z' fill='black' opacity='0.75'/%3E%3Cpath d='M95 30 L95 42 M89 36 L101 36' stroke='black' stroke-width='1.5' stroke-linecap='round' opacity='0.8'/%3E%3Cpath d='M30 100 L30 110 M25 105 L35 105' stroke='black' stroke-width='1.2' stroke-linecap='round' opacity='0.7'/%3E%3Ccircle cx='70' cy='65' r='3.5' fill='black' opacity='0.6'/%3E%3Ccircle cx='120' cy='25' r='2' fill='black' opacity='0.5'/%3E%3Ccircle cx='15' cy='70' r='2' fill='black' opacity='0.5'/%3E%3Ccircle cx='60' cy='125' r='2.5' fill='black' opacity='0.5'/%3E%3C/svg%3E");
+	-webkit-mask-size: 140px 140px;
+	mask-size: 140px 140px;
+	-webkit-mask-repeat: repeat;
+	mask-repeat: repeat;
+	animation: m3e-texture-starlight-float 16s ease-in-out infinite;
+}
+
+/* 02. Cyber Dots — 极客点阵与准星 */
+html[data-texture-preset="cyber-dots"] #m3e-texture-canvas {
+	background: linear-gradient(135deg, var(--primary), var(--secondary));
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Ccircle cx='12' cy='12' r='1.2' fill='black'/%3E%3Ccircle cx='36' cy='12' r='1.2' fill='black'/%3E%3Ccircle cx='12' cy='36' r='1.2' fill='black'/%3E%3Ccircle cx='36' cy='36' r='1.2' fill='black'/%3E%3Cpath d='M24 20v8M20 24h8' stroke='black' stroke-width='0.8'/%3E%3Cpath d='M44 4h-4v4M4 44h4v-4' stroke='black' stroke-width='0.8' fill='none' opacity='0.6'/%3E%3C/svg%3E");
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Ccircle cx='12' cy='12' r='1.2' fill='black'/%3E%3Ccircle cx='36' cy='12' r='1.2' fill='black'/%3E%3Ccircle cx='12' cy='36' r='1.2' fill='black'/%3E%3Ccircle cx='36' cy='36' r='1.2' fill='black'/%3E%3Cpath d='M24 20v8M20 24h8' stroke='black' stroke-width='0.8'/%3E%3Cpath d='M44 4h-4v4M4 44h4v-4' stroke='black' stroke-width='0.8' fill='none' opacity='0.6'/%3E%3C/svg%3E");
+	-webkit-mask-size: 48px 48px;
+	mask-size: 48px 48px;
+	-webkit-mask-repeat: repeat;
+	mask-repeat: repeat;
+}
+
+/* 03. Topography — 流光等高线波纹 */
+html[data-texture-preset="topography"] #m3e-texture-canvas {
+	background: linear-gradient(180deg, var(--secondary), var(--tertiary));
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cpath d='M0 40 Q60 10 120 40 T240 40 M0 80 Q60 50 120 80 T240 80 M0 120 Q60 90 120 120 T240 120 M0 160 Q60 130 120 160 T240 160 M0 200 Q60 170 120 200 T240 200' fill='none' stroke='black' stroke-width='1.2' opacity='0.7' stroke-dasharray='4 4'/%3E%3Cpath d='M0 60 Q60 90 120 60 T240 60 M0 100 Q60 130 120 100 T240 100 M0 140 Q60 170 120 140 T240 140 M0 180 Q60 210 120 180 T240 180 M0 220 Q60 250 120 220 T240 220' fill='none' stroke='black' stroke-width='1.2' opacity='0.85'/%3E%3C/svg%3E");
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cpath d='M0 40 Q60 10 120 40 T240 40 M0 80 Q60 50 120 80 T240 80 M0 120 Q60 90 120 120 T240 120 M0 160 Q60 130 120 160 T240 160 M0 200 Q60 170 120 200 T240 200' fill='none' stroke='black' stroke-width='1.2' opacity='0.7' stroke-dasharray='4 4'/%3E%3Cpath d='M0 60 Q60 90 120 60 T240 60 M0 100 Q60 130 120 100 T240 100 M0 140 Q60 170 120 140 T240 140 M0 180 Q60 210 120 180 T240 180 M0 220 Q60 250 120 220 T240 220' fill='none' stroke='black' stroke-width='1.2' opacity='0.85'/%3E%3C/svg%3E");
+	-webkit-mask-size: 240px 240px;
+	mask-size: 240px 240px;
+	-webkit-mask-repeat: repeat;
+	mask-repeat: repeat;
+	animation: m3e-texture-topography-flow 32s linear infinite;
+}
+
+/* 04. Geometric — M3E 几何晶体与折纸 */
+html[data-texture-preset="geometric"] #m3e-texture-canvas {
+	background: linear-gradient(135deg, var(--primary), var(--tertiary));
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cpolygon points='80,10 150,80 80,150 10,80' fill='none' stroke='black' stroke-width='1.5' opacity='0.9'/%3E%3Ccircle cx='80' cy='80' r='26' fill='black' opacity='0.4'/%3E%3Cpolygon points='0,0 80,0 0,80' fill='black' opacity='0.25'/%3E%3Cpolygon points='160,0 80,0 160,80' fill='black' opacity='0.25'/%3E%3Cpolygon points='0,160 80,160 0,80' fill='black' opacity='0.25'/%3E%3Cpolygon points='160,160 80,160 160,80' fill='black' opacity='0.25'/%3E%3Ccircle cx='0' cy='80' r='12' fill='none' stroke='black' stroke-width='1.2' opacity='0.6'/%3E%3Ccircle cx='160' cy='80' r='12' fill='none' stroke='black' stroke-width='1.2' opacity='0.6'/%3E%3C/svg%3E");
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cpolygon points='80,10 150,80 80,150 10,80' fill='none' stroke='black' stroke-width='1.5' opacity='0.9'/%3E%3Ccircle cx='80' cy='80' r='26' fill='black' opacity='0.4'/%3E%3Cpolygon points='0,0 80,0 0,80' fill='black' opacity='0.25'/%3E%3Cpolygon points='160,0 80,0 160,80' fill='black' opacity='0.25'/%3E%3Cpolygon points='0,160 80,160 0,80' fill='black' opacity='0.25'/%3E%3Cpolygon points='160,160 80,160 160,80' fill='black' opacity='0.25'/%3E%3Ccircle cx='0' cy='80' r='12' fill='none' stroke='black' stroke-width='1.2' opacity='0.6'/%3E%3Ccircle cx='160' cy='80' r='12' fill='none' stroke='black' stroke-width='1.2' opacity='0.6'/%3E%3C/svg%3E");
+	-webkit-mask-size: 160px 160px;
+	mask-size: 160px 160px;
+	-webkit-mask-repeat: repeat;
+	mask-repeat: repeat;
+}
+
+/* 05. Sakura — 樱花飘落 */
+html[data-texture-preset="sakura"] #m3e-texture-canvas {
+	background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg transform='translate(35, 30) rotate(25) scale(0.85)'%3E%3Cpath d='M 0 0 C -5 -8 -8 -16 -3 -22 C -1 -24 0 -22.5 0 -21 C 0 -22.5 1 -24 3 -22 C 8 -16 5 -8 0 0 Z' fill='black' opacity='0.85'/%3E%3C/g%3E%3Cg transform='translate(130, 45) rotate(-40) scale(0.7)'%3E%3Cpath d='M 0 0 C -5 -8 -8 -16 -3 -22 C -1 -24 0 -22.5 0 -21 C 0 -22.5 1 -24 3 -22 C 8 -16 5 -8 0 0 Z' fill='black' opacity='0.7'/%3E%3C/g%3E%3Cg transform='translate(85, 115) rotate(70) scale(0.95)'%3E%3Cpath d='M 0 0 C -5 -8 -8 -16 -3 -22 C -1 -24 0 -22.5 0 -21 C 0 -22.5 1 -24 3 -22 C 8 -16 5 -8 0 0 Z' fill='black' opacity='0.9'/%3E%3C/g%3E%3Cg transform='translate(155, 140) rotate(-15) scale(0.6)'%3E%3Cpath d='M 0 0 C -5 -8 -8 -16 -3 -22 C -1 -24 0 -22.5 0 -21 C 0 -22.5 1 -24 3 -22 C 8 -16 5 -8 0 0 Z' fill='black' opacity='0.65'/%3E%3C/g%3E%3Cg transform='translate(25, 145) rotate(-75) scale(0.75)'%3E%3Cpath d='M 0 0 C -5 -8 -8 -16 -3 -22 C -1 -24 0 -22.5 0 -21 C 0 -22.5 1 -24 3 -22 C 8 -16 5 -8 0 0 Z' fill='black' opacity='0.75'/%3E%3C/g%3E%3Ccircle cx='95' cy='35' r='1.5' fill='black' opacity='0.4'/%3E%3Ccircle cx='140' cy='95' r='1.2' fill='black' opacity='0.4'/%3E%3Ccircle cx='55' cy='90' r='1.5' fill='black' opacity='0.4'/%3E%3C/svg%3E");
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg transform='translate(35, 30) rotate(25) scale(0.85)'%3E%3Cpath d='M 0 0 C -5 -8 -8 -16 -3 -22 C -1 -24 0 -22.5 0 -21 C 0 -22.5 1 -24 3 -22 C 8 -16 5 -8 0 0 Z' fill='black' opacity='0.85'/%3E%3C/g%3E%3Cg transform='translate(130, 45) rotate(-40) scale(0.7)'%3E%3Cpath d='M 0 0 C -5 -8 -8 -16 -3 -22 C -1 -24 0 -22.5 0 -21 C 0 -22.5 1 -24 3 -22 C 8 -16 5 -8 0 0 Z' fill='black' opacity='0.7'/%3E%3C/g%3E%3Cg transform='translate(85, 115) rotate(70) scale(0.95)'%3E%3Cpath d='M 0 0 C -5 -8 -8 -16 -3 -22 C -1 -24 0 -22.5 0 -21 C 0 -22.5 1 -24 3 -22 C 8 -16 5 -8 0 0 Z' fill='black' opacity='0.9'/%3E%3C/g%3E%3Cg transform='translate(155, 140) rotate(-15) scale(0.6)'%3E%3Cpath d='M 0 0 C -5 -8 -8 -16 -3 -22 C -1 -24 0 -22.5 0 -21 C 0 -22.5 1 -24 3 -22 C 8 -16 5 -8 0 0 Z' fill='black' opacity='0.65'/%3E%3C/g%3E%3Cg transform='translate(25, 145) rotate(-75) scale(0.75)'%3E%3Cpath d='M 0 0 C -5 -8 -8 -16 -3 -22 C -1 -24 0 -22.5 0 -21 C 0 -22.5 1 -24 3 -22 C 8 -16 5 -8 0 0 Z' fill='black' opacity='0.75'/%3E%3C/g%3E%3Ccircle cx='95' cy='35' r='1.5' fill='black' opacity='0.4'/%3E%3Ccircle cx='140' cy='95' r='1.2' fill='black' opacity='0.4'/%3E%3Ccircle cx='55' cy='90' r='1.5' fill='black' opacity='0.4'/%3E%3C/svg%3E");
+	-webkit-mask-size: 180px 180px;
+	mask-size: 180px 180px;
+	-webkit-mask-repeat: repeat;
+	mask-repeat: repeat;
+	animation: m3e-texture-sakura-fall 28s linear infinite;
+}
+
+/* 06. Fu — 春节专属：倒福 + 菱形描边，四种书体交替。
+ * 与其他预设不同，这里直接用多色 SVG 作背景（金色描边 + 朱红福字），
+ * 不走 mask-image（mask 只能单色）。深浅色各一份，随 html.dark 切换。 */
+html[data-texture-preset="fu"] #m3e-texture-canvas {
+	background-color: transparent;
+	background-image: url("/assets/images/spring-fu-pattern-light.svg");
+	background-repeat: repeat;
+	background-size: 160px 160px;
+	-webkit-mask-image: none;
+	mask-image: none;
+}
+
+html.dark[data-texture-preset="fu"] #m3e-texture-canvas {
+	background-image: url("/assets/images/spring-fu-pattern-dark.svg");
+}
+
+/* 动画关键帧（只位移 mask-position，开销极低） */
+@keyframes m3e-texture-starlight-float {
+	0%, 100% {
+		-webkit-mask-position: 0px 0px;
+		mask-position: 0px 0px;
+	}
+	50% {
+		-webkit-mask-position: 14px -18px;
+		mask-position: 14px -18px;
+	}
+}
+
+@keyframes m3e-texture-topography-flow {
+	0% {
+		-webkit-mask-position: 0px 0px;
+		mask-position: 0px 0px;
+	}
+	100% {
+		-webkit-mask-position: 240px 0px;
+		mask-position: 240px 0px;
+	}
+}
+
+@keyframes m3e-texture-sakura-fall {
+	0% {
+		-webkit-mask-position: 0px 0px;
+		mask-position: 0px 0px;
+	}
+	100% {
+		-webkit-mask-position: 180px 180px;
+		mask-position: 180px 180px;
+	}
+}
+
+/* Reduced Motion 降级 */
+@media (prefers-reduced-motion: reduce) {
+	#m3e-texture-canvas {
+		animation: none !important;
+	}
+}
+
+html.motion-reduced #m3e-texture-canvas {
+	animation: none !important;
+}
+

@@ -124,7 +124,7 @@ export const ko: Translation = {
 	[Key.noData]: "데이터 없음",
 
 	[Key.themeColor]: "테마 색상",
-
+	[Key.uiTheme]: "인터페이스 테마",
 	[Key.lightMode]: "라이트",
 	[Key.darkMode]: "다크",
 	[Key.systemMode]: "시스템",
@@ -403,6 +403,8 @@ export const ko: Translation = {
 	[Key.wallpaperCarousel]: "배경화면 캐러셀",
 	[Key.wavesAnimation]: "파도 애니메이션",
 	[Key.gradientTransition]: "그라디언트 전환",
+	[Key.bubbleEffect]: "버블 애니메이션",
+	[Key.vantaBackground]: "구름 배경",
 	[Key.sakuraEffect]: "벚꽃 효과",
 	[Key.effectsSettings]: "효과 설정",
 	[Key.overlaySettings]: "투명도 설정",
@@ -410,6 +412,10 @@ export const ko: Translation = {
 	[Key.overlayBlur]: "배경 흐림",
 	[Key.overlayCardOpacity]: "카드 불투명도",
 
+	[Key.liquidGlassSettings]: "리퀴드 글래스",
+	[Key.glassBlur]: "글래스 흐림",
+	[Key.glassDistortion]: "굴절 강도",
+	[Key.glassWaveDensity]: "물결 밀도",
 	// Settings Panel Tabs
 	[Key.settingsTabAppearance]: "외형",
 	[Key.settingsTabWallpaper]: "배경화면",
@@ -420,6 +426,32 @@ export const ko: Translation = {
 	[Key.cardBorder]: "카드 테두리와 그림자",
 	[Key.cardFollowTheme]: "카드 테마 색상 따르기",
 
+
+	// 配色风格（Color Style / Color Spec）
+	[Key.colorStyle]: "색상 스타일",
+	[Key.colorStyleTonalSpot]: "톤 스팟",
+	[Key.colorStyleVibrant]: "선명함",
+	[Key.colorStyleContent]: "콘텐츠",
+	[Key.colorStyleExpressive]: "표현력",
+	[Key.colorStyleRainbow]: "무지개",
+	[Key.colorStyleFruitSalad]: "과일 샐러드",
+	[Key.colorStyleMonochrome]: "모노크롬",
+	[Key.colorStyleNeutral]: "뉴트럴",
+	[Key.colorStyleFidelity]: "충실도",
+	[Key.colorSpec]: "색상 사양",
+	[Key.colorSpec2021]: "2021",
+	[Key.colorSpec2025]: "2025",
+
+	// 背景纹理（Background Texture）
+	[Key.backgroundTexture]: "배경 텍스처",
+	[Key.textureOpacity]: "텍스처 불투명도",
+	[Key.texturePresetNone]: "없음",
+	[Key.texturePresetStarlight]: "별빛",
+	[Key.texturePresetCyberDots]: "사이버 도트",
+	[Key.texturePresetTopography]: "등고선",
+	[Key.texturePresetGeometric]: "기하학",
+	[Key.texturePresetSakura]: "벚꽃",
+	[Key.texturePresetFu]: "복자 문양",
 	// 네비게이션 접근성 라벨
 	[Key.displaySettings]: "표시 설정",
 	[Key.navMenu]: "탐색 메뉴",

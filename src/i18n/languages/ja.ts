@@ -124,7 +124,7 @@ export const ja: Translation = {
 	[Key.noData]: "データなし",
 
 	[Key.themeColor]: "テーマカラー",
-
+	[Key.uiTheme]: "UIテーマ",
 	[Key.lightMode]: "ライト",
 	[Key.darkMode]: "ダーク",
 	[Key.systemMode]: "システム",
@@ -402,6 +402,8 @@ export const ja: Translation = {
 	[Key.wallpaperCarousel]: "壁紙カルーセル",
 	[Key.wavesAnimation]: "波アニメーション",
 	[Key.gradientTransition]: "グラデーション遷移",
+	[Key.bubbleEffect]: "バブルアニメーション",
+	[Key.vantaBackground]: "雲海の背景",
 	[Key.sakuraEffect]: "桜エフェクト",
 	[Key.effectsSettings]: "エフェクト設定",
 	[Key.overlaySettings]: "透明設定",
@@ -409,6 +411,10 @@ export const ja: Translation = {
 	[Key.overlayBlur]: "背景ぼかし",
 	[Key.overlayCardOpacity]: "カード透明度",
 
+	[Key.liquidGlassSettings]: "リキッドグラス",
+	[Key.glassBlur]: "グラスぼかし",
+	[Key.glassDistortion]: "屈折の強さ",
+	[Key.glassWaveDensity]: "波紋の密度",
 	// 設定パネルタブ
 	[Key.settingsTabAppearance]: "外観",
 	[Key.settingsTabWallpaper]: "壁紙",
@@ -419,6 +425,32 @@ export const ja: Translation = {
 	[Key.cardBorder]: "カードのボーダーと影",
 	[Key.cardFollowTheme]: "カードのテーマカラー追随",
 
+
+	// 配色风格（Color Style / Color Spec）
+	[Key.colorStyle]: "カラースタイル",
+	[Key.colorStyleTonalSpot]: "トーン",
+	[Key.colorStyleVibrant]: "ビビッド",
+	[Key.colorStyleContent]: "コンテンツ",
+	[Key.colorStyleExpressive]: "エクスプレッシブ",
+	[Key.colorStyleRainbow]: "レインボー",
+	[Key.colorStyleFruitSalad]: "フルーツサラダ",
+	[Key.colorStyleMonochrome]: "モノクロ",
+	[Key.colorStyleNeutral]: "ニュートラル",
+	[Key.colorStyleFidelity]: "フィデリティ",
+	[Key.colorSpec]: "カラー仕様",
+	[Key.colorSpec2021]: "2021",
+	[Key.colorSpec2025]: "2025",
+
+	// 背景纹理（Background Texture）
+	[Key.backgroundTexture]: "背景テクスチャ",
+	[Key.textureOpacity]: "テクスチャの不透明度",
+	[Key.texturePresetNone]: "なし",
+	[Key.texturePresetStarlight]: "スターライト",
+	[Key.texturePresetCyberDots]: "サイバードット",
+	[Key.texturePresetTopography]: "等高線",
+	[Key.texturePresetGeometric]: "ジオメトリック",
+	[Key.texturePresetSakura]: "桜",
+	[Key.texturePresetFu]: "福柄",
 	// ナビゲーションアクセシビリティラベル
 	[Key.displaySettings]: "表示設定",
 	[Key.navMenu]: "ナビゲーションメニュー",
