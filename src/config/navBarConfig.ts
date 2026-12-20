@@ -138,6 +138,18 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 				external: true,
 				icon: "fa7-solid:chart-simple",
 			},
+			{
+				name: "站点流量分析",
+				url: "https://eostatus.seasir.top/",
+				external: true,
+				icon: "material-symbols:monitoring-rounded",
+			},
+			{
+				name: "访客计数与访问",
+				url: "https://open-kounte.seasir.top/",
+				external: true,
+				icon: "fa7-solid:chart-simple",
+			},
 		],
 	});
 

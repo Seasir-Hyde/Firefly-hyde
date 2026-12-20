@@ -78,7 +78,8 @@ const ownSiteUrl = normalizeFriendUrl(siteConfig.site_url);
 const latencySnapshot = friendsLatencySnapshot as FriendLatencySnapshot;
 
 // 友链 RSS 聚合：每个友链站点的最新文章（构建期抓取，失败回落到快照缓存）
-const feed = await loadFriendsFeed(items, { cachedOnly: import.meta.env.DEV });
+// 与 /moments 保持一致：本地开发同样实时抓取，保证两页数据源一致、能展示最新 RSS
+const feed = await loadFriendsFeed(items);
 const staleFeeds = new Set(
 	feed.sources
 		.filter((source) => source.stale)
@@ -110,7 +111,6 @@ const remoteFriends = await fetchRemoteFriends(REMOTE_FRIENDS_API_URL);
 const remoteFriendLinks = remoteFriends.map(remoteFriendToFriendLink);
 const remoteFeed = remoteFriends.length
 	? await loadFriendsFeed(remoteFriendLinks, {
-			cachedOnly: import.meta.env.DEV,
 			// 远程友链数量多且多为小站，收紧超时与重试次数，避免拖慢构建
 			timeoutMs: 5000,
 			attempts: 2,
