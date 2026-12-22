@@ -6,6 +6,9 @@ test-results/
 # generated vndb covers
 public/vndb-covers/
 
+# 相册源数据（含加密相册的图片链接 urls.txt，禁止入库）
+public/gallery/
+
 # generated build fingerprint (build-time artifact)
 public/build-info.json
 
