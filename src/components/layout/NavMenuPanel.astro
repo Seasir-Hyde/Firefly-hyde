@@ -116,6 +116,7 @@ const navTitle = siteConfig.navbar.title || siteConfig.title;
         overflow: clip; /* 裁掉滑出部分，避免增加页面横向滚动范围 */
         overscroll-behavior: none;
         --mobile-menu-width: min(70vw, 340px);
+        --menu-glass-radius: var(--radius-large) 0 0 var(--radius-large);
         border-radius: 0; /* 覆盖 .float-panel 的圆角，避免遮罩四角被裁剪 */
         background: transparent !important;
         border: none !important;
@@ -145,7 +146,6 @@ const navTitle = siteConfig.navbar.title || siteConfig.title;
         left: 0;
         right: 0;
         z-index: 0;
-        background: var(--card-bg);
         opacity: 0;
         pointer-events: none;
         transition: opacity 0.28s var(--ease-standard);
@@ -174,32 +174,12 @@ const navTitle = siteConfig.navbar.title || siteConfig.title;
         position: absolute;
         inset: 0;
         box-sizing: border-box;
-        border-radius: var(--radius-large) 0 0 var(--radius-large);
+        border-radius: var(--menu-glass-radius);
     }
 
-    /* ---- 毛玻璃：位于遮罩之前，连圆角边缘的模糊采样也不会被遮罩污染 ---- */
+    /* 玻璃材质与桌面下拉菜单共用 navbar.css，遮罩后绘制，避免污染背景采样。 */
     .mobile-menu-glass {
         z-index: 0;
-        pointer-events: none;
-        background: var(--card-bg);
-        box-shadow: -8px 0 24px rgba(0, 0, 0, 0.15);
-    }
-    :root.dark .mobile-menu-glass {
-        box-shadow: -8px 0 24px rgba(0, 0, 0, 0.45);
-    }
-    html:not([data-wallpaper-mode="none"])[data-has-wallpaper] .mobile-menu-glass,
-    html:not([data-wallpaper-mode="none"]) body.wallpaper-transparent .mobile-menu-glass,
-    html:not([data-wallpaper-mode="none"])[data-has-wallpaper] #nav-menu-panel::after,
-    html:not([data-wallpaper-mode="none"]) body.wallpaper-transparent #nav-menu-panel::after {
-        background: rgba(255, 255, 255, 0.55);
-        -webkit-backdrop-filter: blur(var(--navbar-panel-blur, 20px)) saturate(1.5);
-        backdrop-filter: blur(var(--navbar-panel-blur, 20px)) saturate(1.5);
-    }
-    :root.dark:not([data-wallpaper-mode="none"])[data-has-wallpaper] .mobile-menu-glass,
-    :root.dark:not([data-wallpaper-mode="none"]) body.wallpaper-transparent .mobile-menu-glass,
-    :root.dark:not([data-wallpaper-mode="none"])[data-has-wallpaper] #nav-menu-panel::after,
-    :root.dark:not([data-wallpaper-mode="none"]) body.wallpaper-transparent #nav-menu-panel::after {
-        background: rgba(23, 23, 23, 0.6);
     }
 
     /* 左侧矩形和两个圆角补集组成遮罩，无 SVG 蒙版、无巨大阴影。
